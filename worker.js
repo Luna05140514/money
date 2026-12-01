@@ -34,8 +34,12 @@ const ymdOff = (t, h) => { const n = Math.floor((t + h * 3600) / 86400); return 
 // 台灣固定 +8；紐約夏令／冬令兩種時差算出同一天就直接用（日線都在白天），不同才用 Intl
 const ymd = (t, tz) => tz === "Asia/Taipei" ? ymdOff(t, 8) : tz === "Asia/Tokyo" || tz === "Asia/Seoul" ? ymdOff(t, 9) : tz === "America/New_York" && ymdOff(t, -4) === ymdOff(t, -5) ? ymdOff(t, -4) : ymdI(t, tz);
 
+// FinMind 自己的代碼（Luna 2026-12-01）：Cloudflare 設定裡的 Secret FINMIND_TOKEN，有設就帶上，免費額度不和別人共用
+let FM_TOKEN = "";
 async function get(url, init = {}) {
-  const r = await fetch(url, { ...init, headers: { "User-Agent": UA, ...(init.headers || {}) } });
+  const h = { "User-Agent": UA, ...(init.headers || {}) };
+  if (FM_TOKEN && url.includes("finmindtrade.com")) h.Authorization = "Bearer " + FM_TOKEN;
+  const r = await fetch(url, { ...init, headers: h });
   if (!r.ok) throw new Error(`${url} ${r.status}`);
   return r;
 }
@@ -212,6 +216,19 @@ async function build() {
     }
     if (v && (Array.isArray(v) ? v.some(has) : has(v))) await keep.put(key, new Response(JSON.stringify(v), { headers: { "Cache-Control": "max-age=172800" } })).catch(() => {});
   }));
+  // 台指期開盤前（08:00–08:45）Yahoo 只剩夜盤、留下的那份又不見時，網頁會退回內建的舊價格（Luna 2026-12-01 看到 39,786 ▼5%）：用 FinMind 期貨日資料補最近一個日盤
+  if (!(got.txf && got.txf.pts && got.txf.pts.length && got.txf.prev)) {
+    const st = new Date(Date.now() - 12 * 864e5).toISOString().slice(0, 10);
+    const j = await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanFuturesDaily&data_id=TX&start_date=${st}`).then(r => r.json()).catch(() => null);
+    const rs = ((j && j.data) || []).filter(x => x.trading_session === "position" && !String(x.contract_date).includes("/") && x.close > 0);
+    const byDay = {};
+    for (const x of rs) if (!byDay[x.date] || String(x.contract_date) < String(byDay[x.date].contract_date)) byDay[x.date] = x;
+    const ds = Object.keys(byDay).sort();
+    if (ds.length >= 2) {
+      const a = byDay[ds[ds.length - 1]], b = byDay[ds[ds.length - 2]];
+      got.txf = { name: "台指期（近月）", date: a.date, prev: r2(b.settlement_price > 0 ? b.settlement_price : b.close), pts: [["08:45", r2(a.open)], ["13:45", r2(a.close)]] };
+    }
+  }
   // 台指期日盤收盤後 Yahoo 只剩夜盤，留下的那份可能停在 13:2x（Luna 2026-11-26：11/25 停在 37,932，實際收 38,062），用 FinMind 期貨日資料補上 13:45 收盤
   if (got.txf && got.txf.pts && got.txf.pts.length) {
     const t = got.txf, last = t.pts[t.pts.length - 1][0], now = new Date(Date.now() + 8 * 3600e3).toISOString(), nd = now.slice(0, 10), nh = now.slice(11, 16);
@@ -1687,6 +1704,7 @@ async function corpTrades(codes) {
 
 export default {
   async fetch(request, env, ctx) {
+    FM_TOKEN = (env && env.FINMIND_TOKEN) || "";
     const url = new URL(request.url);
     switch (url.pathname) {
       case "/api/hit": {

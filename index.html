@@ -527,7 +527,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 .qm{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-size:17px;font-weight:800;vertical-align:middle;cursor:pointer;padding:0;line-height:1}
 .glrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;font-size:17px;color:var(--muted)}
 .qc{font:inherit;font-size:17px;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
-#gl-pop{z-index:70}.zw-ul{list-style:none;padding-left:0}.zw-ul li{margin:6px 0}.fc-ld span{display:block;font-size:18px;margin-top:6px}.fc-ld small{display:block;margin-top:6px;color:var(--muted);font-size:15px}.bt-fold{margin:14px 0}.bt-fold>summary{list-style:none;cursor:pointer;font-size:20px;font-weight:700;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);display:flex;justify-content:space-between;align-items:center}.bt-fold>summary::-webkit-details-marker{display:none}.bt-fold>summary::after{content:"點開 ▾";font-size:16px;font-weight:400;color:var(--muted)}.bt-fold[open]>summary{margin-bottom:12px}.bt-fold[open]>summary::after{content:"收起 ▴"}.bt-mas{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #d4a017;border-radius:12px;background:var(--surface);color:var(--ink);font-size:18px;line-height:1.6;cursor:pointer}.bt-mas>b{display:block;font-size:19px;margin-bottom:4px}.bt-mas .qm{pointer-events:none}
+#gl-pop{z-index:70}.src-d{margin:18px 0 8px}.src-d>summary{list-style:none;cursor:pointer;font-size:15px;color:var(--muted);padding:6px 0}.src-d>summary::-webkit-details-marker{display:none}.src-d>summary::after{content:" ▾"}.src-d[open]>summary::after{content:" ▴"}.src-d .src{margin-top:4px}.zw-ul{list-style:none;padding-left:0}.zw-ul li{margin:6px 0}.fc-ld span{display:block;font-size:18px;margin-top:6px}.fc-ld small{display:block;margin-top:6px;color:var(--muted);font-size:15px}.bt-fold{margin:14px 0}.bt-fold>summary{list-style:none;cursor:pointer;font-size:20px;font-weight:700;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);display:flex;justify-content:space-between;align-items:center}.bt-fold>summary::-webkit-details-marker{display:none}.bt-fold>summary::after{content:"點開 ▾";font-size:16px;font-weight:400;color:var(--muted)}.bt-fold[open]>summary{margin-bottom:12px}.bt-fold[open]>summary::after{content:"收起 ▴"}.bt-mas{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #d4a017;border-radius:12px;background:var(--surface);color:var(--ink);font-size:18px;line-height:1.6;cursor:pointer}.bt-mas>b{display:block;font-size:19px;margin-bottom:4px}.bt-mas .qm{pointer-events:none}
 #pe-pop{z-index:70}
 #pe-pop h3{font-size:19px;margin:14px 0 6px}
 .pe-t{border-collapse:collapse;font-size:19px}
@@ -730,7 +730,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M62</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M63</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2205,7 +2205,12 @@ function sfcRender(){const k=(sfcUs?"u:":"c:")+sfcCode,d=sfcD[k];if(!d)return;co
   const lev=isLev();if(lev&&!twWMap)twWGet().then(m=>{if(m&&sfcCode&&isLev()&&curPage()==="sfc")sfcRender()});
   fcRender({d,K:d.d,dd:null,el:"sfc-body",nm:sfcName(),dp:1,us:sfcUs,it,lev:lev&&twWMap,levC:lev,twM:!sfcUs,twr:twRunNow});sfcBtShow()}
 // 個股回測查詢（Luna 2026-11-19）：任何一檔，用它自己的 3 個燈算 3、5、10 年（和 backtest/個股個別與合併.js 同規則）
-/* 歷史燈號變換點了才打開、回測說明改成標題旁的 ?（Luna 2026-11-30） */const BT_FO={h:false,s:false},BT_NOTE={};document.addEventListener("click",e=>{const q=e.target.closest("[data-btnote]");if(!q)return;const h=BT_NOTE[q.dataset.btnote];if(!h)return;let box=$("gl-pop");if(!box){box=document.createElement("div");box.id="gl-pop";box.className="sg-pop";document.body.appendChild(box);box.addEventListener("click",e=>{if(e.target===box||e.target.closest(".sg-x"))box.hidden=true})}box.innerHTML=`<div class="sg-card gl-card" role="dialog" aria-label="回測怎麼算"><button class="sg-x" aria-label="關閉">✕ 關閉</button><h2>${q.dataset.btnote==="zw"?"有沒有站穩怎麼看":"回測怎麼算"}</h2>${h}</div>`;box.hidden=false});document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold)BT_FO[d.dataset.fold]=d.open},true);
+/* 版面乾淨（Luna 2026-12-01）：每頁最下面的說明收進標題旁的 ?，資料來源縮成一行，點了才展開 */
+function pgClean(){document.querySelectorAll("section").forEach(sec=>{const src=sec.querySelector(":scope > p.src");if(!src||src.dataset.cl)return;src.dataset.cl=1;const pv=src.previousElementSibling,h=sec.querySelector(":scope > h1");
+  if(pv&&pv.matches("p.note")&&h){BT_NOTE["pg-"+sec.id]=pv.outerHTML;pv.remove();h.insertAdjacentHTML("beforeend",` <button class="qm" data-btnote="pg-${sec.id}" aria-label="說明">?</button>`)}
+  const d=document.createElement("details");d.className="src-d";d.innerHTML="<summary>資料來源</summary>";src.replaceWith(d);d.appendChild(src)})}
+/* 歷史燈號變換點了才打開、回測說明改成標題旁的 ?（Luna 2026-11-30） */const BT_FO={h:false,s:false},BT_NOTE={};document.addEventListener("click",e=>{const q=e.target.closest("[data-btnote]");if(!q)return;const h=BT_NOTE[q.dataset.btnote];if(!h)return;let box=$("gl-pop");if(!box){box=document.createElement("div");box.id="gl-pop";box.className="sg-pop";document.body.appendChild(box);box.addEventListener("click",e=>{if(e.target===box||e.target.closest(".sg-x"))box.hidden=true})}box.innerHTML=`<div class="sg-card gl-card" role="dialog" aria-label="回測怎麼算"><button class="sg-x" aria-label="關閉">✕ 關閉</button><h2>${({zw:"有沒有站穩怎麼看",dd:"歷史跌幅怎麼算"})[q.dataset.btnote]||(/^pg-/.test(q.dataset.btnote)?"說明":"回測怎麼算")}</h2>${h}</div>`;box.hidden=false});document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold)BT_FO[d.dataset.fold]=d.open},true);
+try{pgClean()}catch(_){}
 let sfcBtR={},sfcBtBusy=null,sfcBtP=3,sfcBtAll=false,sfcBtDD=null;
 /* 點準確率／有效率那格：列出每次賣出、買回的日期和價格（Luna 2026-11-21） */
 function btTrPop(j,w){const x=btCtx(w),R=sfcBtR[x.k];if(!R||!R.L)return;const T=R.p[sfcBtP],L=T&&T.rows[j]&&T.rows[j][9];if(!L)return;
@@ -2240,11 +2245,6 @@ const isLev=()=>!sfcUs&&FC_LEV.includes(sfcCode);
    收盤站回 20 日線買回。台股某一天只看前一天以前的費半收盤（美股收盤在台股之後），不偷看 */
 let FC_SX=0,FC_SXA=null,SX_P=null;/* 賣出後分段買回（Luna 2026-11-30，可勾選）：3 個一起賣出後，比賣出價每跌一段（正二 10%、其他 5%）先買回賣出金額的 2 成，剩下照樣站回 20 日線買回 */let FC_LAD=0,FC_LD=true; /* Luna 2026-11-30：勾選移除，一直都算分段買回 */const ldStep=(w,c)=>w==="sfc"&&FC_LEV.includes(c)?10:5;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sbl]");if(!b)return;FC_LD=!FC_LD;try{localStorage.setItem("facai-bt-ld",FC_LD?"1":"0")}catch(_){}sfcBtDD=null;sfcBtAll=false;sfcBtShow(b.dataset.sbl)});
-function sxGet(){if(!SX_P)SX_P=api("/api/sfcbt?us=%5ESOX&v=1").then(d=>d&&d.K&&d.K.length>300?d.K.map(r=>[r[0],r[4]]):(SX_P=null,null)).catch(()=>(SX_P=null,null));return SX_P}
-function sxArr(K,S,th){const out=[],dq=[];let j=0;
-  for(const r of K){while(j<S.length&&S[j][0]<r[0]){while(dq.length&&S[dq[dq.length-1]][1]<=S[j][1])dq.pop();dq.push(j);j++}
-    while(dq.length&&dq[0]<j-252)dq.shift();out.push(j>252&&dq.length?S[j-1][1]<=S[dq[0]][1]*(1-th/100):false)}
-  return out}
 function fcBtEval(K,sig,from){const n=K.length,C=K.map(r=>r[4]);let S=K.findIndex(r=>r[0]>=from);if(S<0)return null;while(S<n&&!sig[S])S++;if(S>=n-20)return null;
   const E=[];{let p=S,inE=false,tr=S;for(let t=S;t<n;t++){if(C[t]>=C[p]){if(inE)E.push([p,tr]);inE=false;p=t;tr=t;continue}if(C[t]<C[tr])tr=t;if(C[t]<=C[p]*.8)inE=true}if(inE)E.push([p,tr])}
   let pk=C[S],mdd=0;for(let t=S;t<n;t++){pk=Math.max(pk,C[t]);mdd=Math.min(mdd,C[t]/pk-1)}
@@ -2282,7 +2282,6 @@ const fiPm=m=>{const y=+m.slice(0,4),mo=+m.slice(5,7)-1;return mo?y+"-"+String(m
 /* 大盤漲幅門檻（Luna 2026-11-23）：大盤 60 天內創一年新高、而且比一年低點漲 25% 以上，外資那條才生效 */let twCAll=null;const FI_HC=new WeakMap();function fiHot(TK){if(!TK||TK.length<2)return null;if(FI_HC.has(TK))return FI_HC.get(TK);const C=TK.map(r=>r[4]),n=C.length,hf=new Array(n).fill(false),m=new Map();let pk=C[0],pv=null,dn=false,lw=0;for(let t=0;t<n;t++){const c=C[t];if(!dn){if(c>pk)pk=c;if(c<=pk*.8){pv=pk;dn=true;lw=c}}else{if(c<lw)lw=c;if(c>=lw*1.2){dn=false;pk=c}}let mx=0;for(let u=Math.max(0,t-59);u<=t;u++)if(C[u]>mx)mx=C[u];m.set(TK[t][0],pv!=null&&mx>=pv*1.2)}const o={m,last:m.get(TK[n-1][0])};FI_HC.set(TK,o);return o}
 const fiHotAt=(H,ds)=>{if(!H)return false;const v=H.m.get(ds);if(v!==undefined)return v;let b=null;for(const [k,x] of H.m){if(k>ds)break;b=x}return b==null?H.last:b};
 const fiAct=ds=>{const a=fiPm(ds.slice(0,7));return FI_M.get(a)<0&&FI_M.get(fiPm(a))<0};function fiSig(K){return K.map(r=>fiAct(r[0]))} /* 這天是不是在「外資已連賣 2 個月」期間（看前 2 個完整月份） */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-sbx]");if(!b)return;FC_SX=+b.dataset.sbx;try{localStorage.setItem("facai-bt-sx",String(FC_SX))}catch(_){}sfcBtDD=null;sfcBtAll=false;const k=btCtx("fc").k;delete sfcBtR[k];sfcBtRun("fc")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sbf]");if(!b)return;FC_FI=!FC_FI;try{localStorage.setItem("facai-bt-fi",FC_FI?"1":"0")}catch(_){}sfcBtDD=null;sfcBtAll=false;const w=b.dataset.sbf;if(curPage()==="fc"&&typeof fcRender==="function")fcRender();else if(curPage()==="sfc")sfcRender();sfcBtShow(w)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sbq]");if(!b)return;FC_Q60=!FC_Q60;try{localStorage.setItem("facai-bt-q60",FC_Q60?"1":"0")}catch(_){}sfcBtDD=null;sfcBtAll=false;sfcBtShow(b.dataset.sbq)});
 function fcLvSet(){const L=FC_LVS[FC_LV];FC_RN=L.slice(0,3);FC_R5=L[3]}
@@ -2313,7 +2312,7 @@ function sfcBtShow(w){const x=btCtx(w||"sfc"),el=$(x.el);if(!el)return;const k=x
   const M=["一直抱著","大方向","可不可以買","預測價格","3 個一起"],P=["1 年","3 年","5 年","10 年","15 年","20 年"],T=R.p[sfcBtP],f=v=>x.w==="fc"?Math.round(v).toLocaleString("zh-TW"):(+v).toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2});
   const r5n=T&&T.r5n||5,LB={R:["🔴",`紅燈滿 ${r5n} 天`,"考慮減碼"],RD:["🔴",`死叉＋紅燈 ${R.ac||1} 天`,"考慮減碼"],RY:[halfDot("🔴","🟡",1.1),"紅黃燈","先買回一半"],GY:[halfDot("🟢","🟡",1.1),"綠黃燈","續抱"],Y:["🟡","黃燈","續抱"],G:["🟢","綠燈","考慮加碼"],MA:["📈","站回20日線",`買回<button class="qm" data-maq="${x.w}" aria-label="買回之後怎麼樣">?</button>`],FI:["🌏","外資連賣＋2 紅燈","考慮減碼"],SX:["💾",`費半跌 ${FC_SX||""}%`,"考慮減碼"]};
   const hist=T&&T.hist?`<details class="bt-fold" data-fold="h"${BT_FO.h?" open":""}><summary>歷史燈號變換（共 ${T.hist.length} 次）</summary>${(()=>{const A=T.hist.filter(h=>h[1]==="MA"),D=A.filter(h=>h[6]&&h[6][0]),U=A.filter(h=>h[6]&&!h[6][0]),av=a=>a.reduce((s,h)=>s+h[6][1],0)/a.length;return A.length?`<button class="bt-mas" data-maq="${x.w}"><b>📈 站回 20 日線買回 共 ${A.length} 次 <span class="qm">?</span></b><span>買回後 1 個月內：<br>📉 ${D.length} 次又跌回 20 日線下${D.length?`（平均跌 <b class="down">${av(D).toFixed(1)}%</b>）`:""}<br>📈 ${U.length} 次漲上去${U.length?`（平均 <b class="up">${av(U)>=0?"+":""}${av(U).toFixed(1)}%</b>）`:""}</span></button>`:""})()}<div class="bt-hs"><table class="fc-ct bt-ht"><tr><th>日期</th><th>燈號</th><th>價格</th><th>到下次</th></tr>${T.hist.slice().reverse().slice(0,sfcBtAll?1e9:10).map(h=>{const L=LB[h[1]];return `<tr><td>${h[0].replace(/-/g,"/")}</td><td><span class="bt-hd">${L[0]}</span> ${L[1]}<small>${L[2]}</small>${h[5]?`<span class="bt-3l">${h[5].map(v=>({R:"🔴",Y:"🟡",G:"🟢"})[v]||"⚪").join("")}</span>`:""}</td><td>${f(h[2])}</td><td class="${h[3]>=0?"up":"down"}">${h[3]>=0?"+":""}${h[3].toFixed(1)}%${h[4]?"<small>到現在</small>":""}</td></tr>`}).join("")}</table></div>${!sfcBtAll&&T.hist.length>10?`<button class="sfc-btb" data-sball="${x.w}" style="font-size:17px;padding:10px">看更多（共 ${T.hist.length} 次）</button>`:""}</details>`:"";
-  el.innerHTML=`<h3 class="dd-h3">${esc(x.nm)} 回測 <button class="qm" data-btnote="${x.w}" aria-label="回測怎麼算">?</button></h3>${btSetHtml(x,R)}${false?`<p class="bt-lvh">費半從一年高點跌多少就賣</p><div class="fc-tabs bt-sx">${[0,20,30].map(v=>`<button data-sbx="${v}" aria-selected="${(R.sx||0)===v}">${v?v+"% 以上":"不看費半"}</button>`).join("")}</div>`:""}<div class="fc-tabs">${P.map((p,i)=>`<button data-sbp="${i}" data-sbw="${x.w}" aria-selected="${i===sfcBtP}">${p}</button>`).join("")}</div>`+
+  el.innerHTML=`<h3 class="dd-h3">${esc(x.nm)} 回測 <button class="qm" data-btnote="${x.w}" aria-label="回測怎麼算">?</button></h3>${btSetHtml(x,R)}<div class="fc-tabs">${P.map((p,i)=>`<button data-sbp="${i}" data-sbw="${x.w}" aria-selected="${i===sfcBtP}">${p}</button>`).join("")}</div>`+
     (T?`${T.note?`<p class="gl-nt">${T.note}</p>`:""}<table class="fc-ct gl-bt"><tr><th>方法</th><th>準確率</th><th>賺</th><th>大跌時<br>跌多少</th><th>躲掉<br>50%</th><th>躲掉<br>40%</th><th>躲掉<br>30%</th></tr>${T.rows.map((r,j)=>`<tr${j===4?' class="gl-me"':""}><td>${M[j]}${BT_MS[j]?`<small>${j===4?`3紅${r5n}天賣${R.mk?"<br>大盤也要":""}${R.ac?`<br>死叉後${R.ac}天`:""}${FC_Q60?"<br>跌破季線":""}${R.fi&&FC_FI?"<br>＋外資2紅4天":""}${R.sx?`<br>＋費半跌${R.sx}%`:""}${FC_LD?`<br>每跌${R.lds||5}%買2成`:""}`:`紅燈${FC_RN[j-1]}天賣`}</small>`:""}</td>${accTd(r[5],r[7],r[8],r[9]?j:null,x.w)}<td>${r[0]}%</td><td>${r[6]&&r[6].length?`<button class="bt-ddb${sfcBtDD===j?" on":""}" data-btdd="${j}" data-sbw="${x.w}">${r[1]}%</button>`:r[1]+"%"}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table>${sfcBtDD!=null&&T.rows[sfcBtDD]&&T.rows[sfcBtDD][6]&&T.ew?`<div class="bt-ddl" id="bt-ddl-${x.w}"><h3 class="dd-h3">${M[sfcBtDD]}：每次大跌跌多少</h3><table class="fc-ct"><tr><th>大跌期間<small>高點 → 低點</small></th><th>${x.w==="fc"?"大盤":"這檔"}跌</th>${sfcBtDD?`<th>${M[sfcBtDD]}<br>跌</th>`:""}</tr>${T.ew.map((w,i)=>`<tr><td>${w[0].replace(/-/g,"/")}<small>→ ${w[1].replace(/-/g,"/")}</small></td><td>${T.rows[0][6][i]}%</td>${sfcBtDD?`<td>${T.rows[sfcBtDD][6][i]}%</td>`:""}</tr>`).join("")}<tr class="gl-me"><td>平均</td><td>${T.rows[0][1]}%</td>${sfcBtDD?`<td>${T.rows[sfcBtDD][1]}%</td>`:""}</tr></table><button class="sfc-btb" data-btdd="-1" data-sbw="${x.w}" style="font-size:17px;padding:10px">收起來</button></div>`:""}`:`<p class="dd-tn">資料不夠，算不出來。</p>`)+hist+
     (BT_NOTE[x.w]=`<ol class="gl-nt gl-ol" style="margin-bottom:18px"><li>用${x.w==="fc"?"加權指數":"這檔"}自己的 3 個燈算（${x.w==="fc"?"":"還原權息、"}每天收盤）</li><li>3 個一起＝網站的總結論：3 個都紅燈連續 ${r5n} 天${R.mk?`，而且大盤也 3 紅滿 ${r5n} 天`:""}${FC_Q60?"，而且收盤跌破季線（60 日線）":""}才賣${R.fi&&FC_FI?`；或大盤外資已連續 2 個月賣超的期間，2 個紅燈連續 4 天，而且收盤跌破季線也賣（只在大盤 60 天內漲到比上次大跌前的高點再高 20% 以上時才算）${FC_LEV.includes(x.c)?"（正二看大盤的紅燈）":""}`:""}${R.sx?`；或費半收盤比近一年最高跌 ${R.sx}% 以上的第一天也賣`:""}，${FC_LEV.includes(x.c)?"大盤":"收盤"}站回 20 日線買回${FC_LD?`；賣出後比賣出價每跌 ${R.lds||5}% 先用賣出金額的 2 成買回（最多 4 次），剩下的等站回 20 日線再全部買回`:""}</li><li>單一個燈：大方向連續 ${FC_RN[0]} 天、可不可以買 ${FC_RN[1]} 天、預測價格 ${FC_RN[2]} 天紅燈才賣；黃燈或綠燈就買回</li><li>準確率＝出現賣出訊號後，到買回之前（最多 3 個月）真的再跌 10% 以上的比例</li><li>有效率＝準確的那幾次裡，賣在大跌那一波，而且這波還有 30% 以上的跌幅沒跌到（至少少賠 30%）的比例</li><li>大跌時跌多少＝每次大跌期間自己的錢從高點掉多少的平均，點數字可以看每一次</li><li>大跌＝從高點跌 20% 以上；躲掉 50%＝這波跌到一半前就有賣出（40%＝跌到 6 成前、30%＝跌到 7 成前），之後買回也算</li><li>燈號變換只列要動作的：紅燈滿 ${r5n} 天（賣）、站回 20 日線（買回）</li><li>「到下次」＝到下一筆（或到現在）漲跌多少</li><li>沒算手續費和稅，過去不代表未來</li></ol>`,"")}
 async function sfcBtRun(w){const x=btCtx(w||"sfc"),k=x.k,c=x.c,us=x.us,el=$(x.el);if(sfcBtBusy)return;sfcBtBusy=k;sfcBtAll=false;el.innerHTML=`<p class="sfc-btw">回測計算中…</p>`;
@@ -2328,7 +2327,7 @@ async function sfcBtRun(w){const x=btCtx(w||"sfc"),k=x.k,c=x.c,us=x.us,el=$(x.el
     const now=new Date(Date.now()+8*36e5),ago=y=>new Date(Date.UTC(now.getUTCFullYear()-y,now.getUTCMonth(),now.getUTCDate())).toISOString().slice(0,10);
     fcLvSet();FC_MK=null;FC_AC=fcAccN(x.w==="fc"?"TWII":c,us);if(x.w==="sfc"&&!us){el.innerHTML=`<p class="sfc-btw">計算大盤燈號中…</p>`;const tm=await twRunAllGet();if(!tm)throw 0;FC_MK=tm}
     if(!us){await fiGet();const H=fiHot(x.w==="fc"?d.K:twCAll);FC_FIA=fiSig(d.K).map((v,t)=>v&&fiHotAt(H,d.K[t][0]))}else FC_FIA=null;FC_IX2=x.w==="sfc"&&!us&&FC_LEV.includes(c)?twCntAll:null;FC_IXB=FC_IX2?twAbv():null;
-    FC_SXA=null;if(x.w==="fc"&&FC_SX){const S=await sxGet();if(S)FC_SXA=sxArr(d.K,S,FC_SX)}const SX0=FC_SXA?FC_SX:0;
+    FC_SXA=null;const SX0=FC_SXA?FC_SX:0;
     const LV0=FC_LV,Q0=FC_Q60,F0=FC_FI,LDS=ldStep(x.w,c),L3x=ld=>{FC_LAD=ld?LDS/100:0;const o=(us?[false]:[false,true]).map(fi=>{FC_FI=fi;return [true].map(q=>{FC_Q60=q;return [0,1,2].map(lv=>{FC_LV=lv;fcLvSet();return [1,3,5,10,15,20].map(y=>{const r=fcBtEval(d.K,sig,ago(y));if(!r)return null;if(new Date(r.start)-new Date(ago(y))>45*864e5)r.note=`歷史資料只有到 ${r.start.slice(0,7).replace("-","/")}，從那時開始算`;r.hist=fcBtHist(d.K,sig,r.start);return r})})})});FC_LAD=0;return o},L3=L3x(0),L3b=L3x(1);FC_LV=LV0;FC_Q60=Q0;FC_FI=F0;fcLvSet();sfcBtR[k]={mk:!!FC_MK,ac:FC_AC,fi:!us,sx:SX0,L:L3,Lb:L3b,lds:LDS,get p(){return (FC_LD?this.Lb:this.L)[this.fi&&FC_FI?1:0][0][FC_LV]}};FC_MK=null;FC_AC=0;FC_FIA=null;FC_IX2=null;FC_IXB=null;FC_SXA=null}
   catch(e){FC_AC=0;FC_FIA=null;FC_SXA=null;FC_IX2=null;FC_IXB=null;sfcBtR[k]={err:"抓不到歷史資料，或上市太短算不出來。"}}
   sfcBtBusy=null;if(btCtx(x.w).k===k)sfcBtShow(x.w)}
@@ -2448,7 +2447,7 @@ function ddRender(d){
   const dt=s=>s.slice(0,4)+"/"+(+s.slice(5,7))+"/"+(+s.slice(8,10)),f=v=>Math.round(v).toLocaleString("zh-TW");
   const mon=(a,b)=>{const m=(Date.parse(b)-Date.parse(a))/864e5/30.44;return m<1?Math.max(1,Math.round(m*30.44/7))+" 週":m>=24?(m/12).toFixed(1).replace(/\.0$/,"")+" 年":(m<10?m.toFixed(1).replace(/\.0$/,""):Math.round(m))+" 個月"};
   // 表格化（Luna 2026-11-18）：每次大跌一列；國安基金、限空令放在表格下面
-  const trow=x=>{const on=!x.back,w=DD_WHY[x.hd];return `<tr${on?' class="now"':""}><td>${w!==undefined?`<span class="dd-why">${w||"無"}</span>`:""}<b>${dt(x.hd)}</b><small>${f(x.h)} → ${f(x.l)}</small></td><td><b class="dd-pct">${x.pct.toFixed(1)}%</b><small>跌了 ${mon(x.hd,x.ld)}</small></td>${x.ox!==undefined?mxCell(x.ox,x)+dcCell(x):""}<td>${on?'<b class="dd-on">還沒漲回</b>':mon(x.ld,x.back)}</td>${x.ox!==undefined?gcCell(x)+r3Cell(x):""}</tr>`}; // 順序：跌幅、DIF、死叉日期、死叉到跌破、多久漲回最後（Luna 2026-11-18）
+  const trow=x=>{const on=!x.back,w=DD_WHY[x.hd];return `<tr${on?' class="now"':""}><td>${w!==undefined?`<span class="dd-why">${w||(!x.back?"這一波（還在跌）":"無")}</span>`:""}<b>${dt(x.hd)}</b><small>${f(x.h)} → ${f(x.l)}</small></td><td><b class="dd-pct">${x.pct.toFixed(1)}%</b><small>跌了 ${mon(x.hd,x.ld)}</small></td>${x.ox!==undefined?mxCell(x.ox,x)+dcCell(x):""}<td>${on?'<b class="dd-on">還沒漲回</b>':mon(x.ld,x.back)}</td>${x.ox!==undefined?gcCell(x)+r3Cell(x):""}</tr>`}; // 順序：跌幅、DIF、死叉日期、死叉到跌破、多久漲回最後（Luna 2026-11-18）
   const table=a=>{const m=a.some(x=>x.ox!==undefined),t=`<table class="dd-t${m?" dd-4":""}"><thead><tr><th>原因／高點日期<small>高點 → 低點</small></th><th>跌幅<small>跌多久</small></th>${m?"<th>DIF 跌破<small>0 軸後再跌<br>（跌破那週）</small></th><th>死叉日期<small>0 軸上<br>DIF 穿過 MACD</small></th><th>0 軸上死叉<small>到 DIF 跌破<br>隔多久</small></th>":""}<th>多久漲回</th>${m?"<th>0 軸下金叉<small>金叉日期<br>到漲回高點</small></th><th>3 個紅燈<small>滿 3 天後<br>再跌多少</small></th><th>站回 20 日線<small>低點後<br>漲回前高</small></th>":""}</tr></thead><tbody>${a.map(trow).join("")}</tbody></table>`;return m?`<div class="dd-sw" onscroll="ddDot(this)">${t}</div><div class="dd-dots"><i class="on"></i><i></i><i></i><i></i><span>往左滑看更多</span></div>`:t}; // 滑動翻頁同自選股（Luna 2026-11-18）
   // 限空令、國安基金整理成一個表格（Luna 2026-11-18）：每一波一組，左邊措施，右邊之前已跌、之後再跌
   // 快線、慢線往下穿越 0 軸後還跌幾 %（週線，Luna 2026-11-18）
@@ -2458,7 +2457,7 @@ function ddRender(d){
     const a=!z[0]?na(x.back?"無":"還沒滿 3 天"):!x.back&&x.l<=z[1]?`<td><b class="dd-dt">${dt(z[0])}</b><small>滿 3 天，還沒再跌</small></td>`:`<td><b class="dd-pct">${((x.l/z[1]-1)*100).toFixed(1)}%</b><small>${dt(z[0])}</small></td>`;
     const b=!z[2]?na(x.back?"無":"還沒漲回"):`<td><b class="dd-pct${x.back?" dd-up":""}">${x.back?"+"+((x.h/z[3]-1)*100).toFixed(1)+"%":"還沒漲回"}</b><small>${dt(z[2])}</small></td>`;return a+b};
   const gcCell=x=>{const z=x.gc;if(!z)return `<td><span class="dd-na">${x.back?"無":"還沒金叉"}</span></td>`;return `<td><b class="dd-dt">${dt(z.d)}</b><small>${x.back?mon(z.d,x.back)+"後漲回":"還沒漲回"}</small></td>`}; // 0 軸下金叉後多久回到高點（Luna 2026-11-18）
-  const mxTable=a=>a.some(x=>x.ox!==undefined)?`<h3 class="dd-h3">DIF 跌破 0 軸後還跌幾 %</h3><table class="dd-t dd-m"><thead><tr><th>原因／高點日期<small>這波跌幅</small></th><th>DIF<small>跌破後再跌<br>（跌破那週）</small></th></tr></thead><tbody>${a.map(x=>{const w=DD_WHY[x.hd];return `<tr${x.back?"":' class="now"'}><td>${w!==undefined?`<span class="dd-why">${w||"無"}</span>`:""}<b>${dt(x.hd)}</b><small>跌 ${x.pct.toFixed(1)}%</small></td>${mxCell(x.ox,x)}</tr>`}).join("")}</tbody></table><p class="dd-tn">用加權指數週線算（MACD 12、26、9）。DIF 是 MACD 的快線；再跌＝從跌破那週的收盤價算到這波最低點。</p>`:"";
+  const mxTable=a=>a.some(x=>x.ox!==undefined)?`<h3 class="dd-h3">DIF 跌破 0 軸後還跌幾 %</h3><table class="dd-t dd-m"><thead><tr><th>原因／高點日期<small>這波跌幅</small></th><th>DIF<small>跌破後再跌<br>（跌破那週）</small></th></tr></thead><tbody>${a.map(x=>{const w=DD_WHY[x.hd];return `<tr${x.back?"":' class="now"'}><td>${w!==undefined?`<span class="dd-why">${w||(!x.back?"這一波（還在跌）":"無")}</span>`:""}<b>${dt(x.hd)}</b><small>跌 ${x.pct.toFixed(1)}%</small></td>${mxCell(x.ox,x)}</tr>`}).join("")}</tbody></table><p class="dd-tn">用加權指數週線算（MACD 12、26、9）。DIF 是 MACD 的快線；再跌＝從跌破那週的收盤價算到這波最低點。</p>`:"";
   const evRows=x=>{const n=NSF[x.hd]&&nsfLive(x,NSF[x.hd]);const z=SSR[x.hd];let L=null;if(z){L=z[5]?nsfLive(x,[z[0],...z.slice(1,5),null,z[5]]):z.slice()}
     if(!L&&!n)return"";const v=a=>a?`<b class="dd-pct">${a}</b>`:'<span class="dd-na">未知</span>',
       md=d=>String(d||"").replace(/（.*$/,""),yr=(d,t)=>String(t||"").replace(/(^|\s)(\d{1,2}\/\d{1,2}) 解除/,(m,a,b)=>`${a}${String(d).slice(0,4)}/${b} 解除`),
@@ -2469,8 +2468,7 @@ function ddRender(d){
   const small=d.small.filter(x=>x.pct>-20);if(d.cur&&d.cur.pct<=-10&&d.cur.pct>-20&&!small.some(x=>x.hd===d.cur.hd))small.push(d.cur); // 跌 10～20% 一個區間，20% 以上不放（Luna 2026-11-06）
   const big=d.big.filter(x=>+x.hd.slice(0,4)>=new Date().getFullYear()-25); // 只列近 25 年（Luna 2026-11-18）
   $("dd-body").innerHTML=`
-    <h2 class="dd-h">近 25 年跌 20% 以上：${big.length} 次</h2>${avg(big)}${table(big.slice().reverse())}${evTable(big.slice().reverse())}${big.some(x=>x.ox!==undefined)?'<p class="dd-tn">往左滑那頁用加權指數週線 MACD（12、26、9）算：DIF 跌破 0 軸那週的收盤價，到這波最低點再跌幾 %；0 軸上死叉＝DIF、MACD 都在 0 軸上時 DIF 往下穿過 MACD，到 DIF 跌破 0 軸隔多久，沒有就寫「無」。</p>':""}<p class="dd-tn">國安基金、限空令的已跌、再跌用收盤價算；過去不代表未來。</p>
-    <p class="note">跌幅用加權指數的最高價、最低價算，從高點算到再創新高為止（中途從低點反彈 30% 以上也算一段結束）。10 年前的用每週高低點，日期是那一週。</p>`}
+    <h2 class="dd-h">近 25 年跌 20% 以上：${big.length} 次 <button class="qm" data-btnote="dd" aria-label="怎麼算">?</button></h2>${avg(big)}${table(big.slice().reverse())}${evTable(big.slice().reverse())}${(BT_NOTE.dd=`<ul class="gl-nt gl-ol zw-ul"><li>跌幅用加權指數的最高價、最低價算，從高點算到再創新高為止（中途從低點反彈 30% 以上也算一段結束）。10 年前的用每週高低點，日期是那一週。</li>${big.some(x=>x.ox!==undefined)?'<li>往左滑那頁用加權指數週線 MACD（12、26、9）算：DIF 跌破 0 軸那週的收盤價，到這波最低點再跌幾 %；0 軸上死叉＝DIF、MACD 都在 0 軸上時 DIF 往下穿過 MACD，到 DIF 跌破 0 軸隔多久，沒有就寫「無」。</li>':""}<li>國安基金、限空令的已跌、再跌用收盤價算；過去不代表未來。</li></ul>`,"")}`}
 async function liveMkt(){api("/api/stop?v=2").then(stopRender);api("/api/mgc?v=6").then(mgcRender);
   const d=await api("/api/mkt?v=2");if(!d||!MKT)return;
   ["inst","vix","usvix","retail","ndc","m1b"].forEach(k=>{if(d[k]&&d[k].length)MKT[k]=d[k]});
@@ -3072,7 +3070,7 @@ function twiiBar(){const h1=$("watch-time");if(!h1)return;let el=$("watch-twii")
   // 首頁也放一個：簡易／完整移到右邊，左邊放大盤漲跌（Luna 2026-11-18）
   all.forEach(x=>{if(!x)return;x.hidden=false;x.dataset.dir=cls;x.textContent=txt})} // 照 Luna 截圖（2026-11-18）：膠囊框「大盤 ▼ −140.48」，跌綠底、漲紅底、白字白框
 // 各頁標題移到上排原本「賺大錢發發發」的位置（Luna 2026-11-18）
-document.querySelectorAll("section.page").forEach(s=>{const h=s.querySelector(":scope>h1"),b=s.querySelector(".bar .brand");if(h&&b){b.textContent=h.textContent;b.classList.add("pgt")}});
+document.querySelectorAll("section.page").forEach(s=>{const h=s.querySelector(":scope>h1"),b=s.querySelector(".bar .brand");if(h&&b){const q=h.querySelector(".qm");b.textContent=(q?h.firstChild.textContent:h.textContent).trim();b.classList.add("pgt");if(q){q.style.fontFamily="system-ui,sans-serif";b.append(" ",q)}}});
 // 自選股紅綠燈（Luna 2026-11-19）：每一檔用週線月線、季線、半年線，和大盤預測同一套 4 個條件；worker /api/kd week.lt
 const LT_CK=["收盤站上月線、季線、半年線","連續 3 週收盤都沒跌破","多頭排列（月線＞季線＞半年線）而且都往上","拉回碰到月線沒跌破，而且量縮"];
 function ltOf(c){const k=watchKd[c],l=k&&k.week&&k.week.lt;if(!l)return null;const n=l.filter(x=>x).length;return !l[0]?["🔴","紅燈","還沒站穩",l]:n===4?["🟢","綠燈","真站穩",l]:["🟡","黃燈","站上了，還沒確認",l]}
@@ -3545,13 +3543,7 @@ function wdKDraw(){
   /* 現在價格的虛線（Luna 2026-11-26）：最後一根收盤（盤中是即時價），顏色跟今天漲跌 */
   {const z=k[N-1],dy=wdK.daily,yc=dy.length>1?dy[dy.length-2][4]:null,cp=z[4],col=yc==null||cp===yc?"var(--muted)":`var(${cp>yc?"--up":"--down"})` /* 比昨天收盤高＝漲（紅）、低＝跌（綠），週／月 K 也看昨收（Luna 2026-11-26） */,y=Y(cp).toFixed(1);
     g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/><rect x="${W-R+1}" y="${y-11}" width="${R-1}" height="22" rx="3" fill="var(--surface,#fff)" stroke="${col}" stroke-width="1.6"/><text x="${W-3}" y="${+y+5}" text-anchor="end" style="fill:${col};font-weight:800;font-size:15px">${cp>=1000?Math.round(cp):r2(cp)}</text>`}
-  const WVON=false,wv=WVON?wdWave(k):null,WC="#7b3fe4",nf=v=>v>=1000?Math.round(v).toLocaleString():r2(v);
-  if(wv&&wv.tg&&wv.tg[1]>=lo&&wv.tg[1]<=hi){const y=Y(wv.tg[1]).toFixed(1);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${WC}" stroke-width="1.4" stroke-dasharray="6 3"/><text x="${L+30}" y="${+y-3}" style="fill:${WC};font-size:13px;font-weight:800">目標</text>`}
-  if(wv){const pts=wv.P.slice(wv.st);let p=pts.map((x,j)=>`${j?"L":"M"}${X(x.i).toFixed(1)},${Y(x.p).toFixed(1)}`).join("");
-    g+=`<path d="${p}" fill="none" stroke="${WC}" stroke-width="2.2"/><path d="M${X(wv.last.i).toFixed(1)},${Y(wv.last.p).toFixed(1)}L${X(N-1).toFixed(1)},${Y(k[N-1][4]).toFixed(1)}" fill="none" stroke="${WC}" stroke-width="2" stroke-dasharray="4 3"/>`;
-    wv.fib.forEach(([r,v])=>{if(v<lo||v>hi)return;const y=Y(v).toFixed(1);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${WC}" stroke-width="1" stroke-dasharray="2 3"/><text x="${L+2}" y="${+y-3}" style="fill:${WC};font-size:12px;font-weight:700">${r}</text>`});
-    wv.P.forEach((x,j)=>{const t=wv.lab[j];if(t==null&&j!==wv.st)return;const cy=Y(x.p)+(x.t>0?-13:13);
-      g+=`<circle cx="${X(x.i)}" cy="${cy}" r="10" fill="${WC}"/><text x="${X(x.i)}" y="${cy+5}" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:13px">${t==null?(x.t>0?"高":"低"):t}</text>`})}
+  const nf=v=>v>=1000?Math.round(v).toLocaleString():r2(v);
   const cross=`<line x1="${X(sel)}" x2="${X(sel)}" y1="0" y2="${H}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
   const dl=[0,Math.floor(N/2),N-1].map((i,j)=>`<text x="${j===0?L:j===2?W-R:X(i)}" y="${H+14}" text-anchor="${j===0?"start":j===2?"end":"middle"}">${k[i][0].slice(2).replace(/-/g,"/")}</text>`).join("");
   const main=`<svg class="wd-chart" viewBox="0 0 ${W} ${H+18}" data-n="${N}">${g}${cross}${dl}</svg>`;
@@ -3578,21 +3570,7 @@ function wdKDraw(){
   <div class="wd-ohlc${f2(b[2]).length>8?" sm":""}"><div class="dt">${b[0].replace(/-/g,"/")}${wdK.ix?"":"<small>還原</small>"}</div><div><span>開</span><b class="${oc(b[1])}">${f2(b[1])}</b></div><div><span>低</span><b class="${oc(b[3])}">${f2(b[3])}</b></div><div><span>量</span><b>${vt}</b></div><div><span>高</span><b class="${oc(b[2])}">${f2(b[2])}</b></div><div><span>收</span><b class="${cls}">${f2(b[4])}</b></div>${d==null?"":`<div class="ch ${cls}">${d>0?"▲":d<0?"▼":"－"}${f2(Math.abs(d))}（${(d/pv[4]*100).toFixed(2)}%）</div>`}</div>
   ${tl.dr||tl.tg?`<div class="wd-info">${tl.dr?`<span class="nw"><b class="tlD">壓力線 ${f2(tl.dr[2])}</b>（${tl.dr[0].replace(/-/g,"/")}）</span>　`:'<span class="nw"><b>創新高</b></span>　'}${tl.tg?`<span class="nw"><b class="tlT">支撐線 ${f2(tl.tg[2])}</b>（${tl.tg[0].replace(/-/g,"/")}）</span>`:""}${qm("天龍地虎")}</div>`:""}
   <div class="wd-legend wd-ma">${WD_MA.map(([n,col],j)=>dot(col,`${n}MA ${f2(ma[j][sel])}`)).join("")}</div>
-  ${false?`<button class="bt-q60 wd-wvb${wdWaveOn?" on":""}" data-wave aria-pressed="${wdWaveOn}">${wdWaveOn?"☑":"☐"} 🌊 波浪理論位置預估</button>`:""}
   ${main}
-  ${WVON?(wv?`<div class="wd-wave"><p class="wv-h">🌊 現在大概在 <b>${wv.nm}</b>（${wv.dir>0?"上漲":"下跌"}中）</p>
-    ${wv.fib.length?`<p>${wv.dir>0?"反彈":"回檔"}常見到前一段的：${wv.fib.map(([r,v])=>`<span class="nw">${r} → <b>${nf(v)}</b></span>`).join("　")}</p>`:""}
-    ${wv.tg?`<p>${wv.tg[0]}：<b>${nf(wv.tg[1])}</b></p>`:""}
-    ${!wv.fib.length&&!wv.tg?`<p>這一浪剛開始，還算不出目標價，等它走完再估。</p>`:""}
-    <button class="bt-q60 wv-db${wdWaveDet?" on":""}" data-wvdet aria-expanded="${wdWaveDet}">📋 ${wdWaveDet?"收起":"看"} 1–5 浪＋ABC 明細（預估 vs 實際）</button>
-    ${wdWaveDet?(()=>{const rows=wdWaveRows(wv,k),cp=k[N-1][4],st=wv.P[wv.st];
-      return `<p class="wv-st">起點：${st.t>0?"高點":"低點"} <b>${nf(st.p)}</b>（${k[st.i][0].slice(5).replace("-","/")}）</p><table class="wv-tb"><thead><tr><th>浪</th><th>預估</th><th>實際</th><th>差</th></tr></thead><tbody>${rows.map(x=>{
-        const e=x.r?`${nf(Math.min(...x.r))}～${nf(Math.max(...x.r))}`:x.e==null?"—":nf(x.e),ev=x.r?(x.r[0]+x.r[1])/2:x.e;
-        const a=x.a?`<b>${nf(x.a.p)}</b><small>${x.a.d.slice(5).replace("-","/")}</small>`:x.now?`<b class="wv-now">進行中</b><small>現在 ${nf(cp)}</small>`:'<span class="muted">還沒到</span>';
-        const df=x.a&&ev?((x.a.p/ev-1)*100):null;
-        return `<tr class="${x.now?"cur":""}"><td><b>${/\d/.test(x.t)?x.t:x.t}</b></td><td>${e}</td><td>${a}</td><td>${df==null?"":(df>0?"+":"")+df.toFixed(1)+"%"}</td></tr>`}).join("")}</tbody></table>
-      <p class="muted">預估用常見比例：2 浪回檔 1 浪 0.5～0.618、3 浪＝1 浪 1.618 倍、4 浪回檔 3 浪 0.382、5 浪＝1 浪一樣長、A 回檔整段 0.382、B 反彈 A 的 0.5～0.618、C＝A 一樣長。還沒走到的浪是用前面的預估接著算。</p>`})():""}
-    <p class="muted">電腦自動找畫面上的高低點來數浪，數浪本來就很主觀，只能當參考，不保證準。</p></div>`:`<div class="wd-wave"><p class="muted">這段 K 線起伏太小，數不出波浪。換週 K 或月 K 看看。</p></div>`):""}
   <div class="wd-mv"><button data-mv="-1" aria-label="往前一${wdK.period==="m"?"個月":wdK.period==="w"?"週":"天"}"${sel<=0?" disabled":""}>‹ 前一${wdK.period==="m"?"月":wdK.period==="w"?"週":"天"}</button><button data-mv="1" aria-label="往後一${wdK.period==="m"?"個月":wdK.period==="w"?"週":"天"}"${sel>=N-1?" disabled":""}>後一${wdK.period==="m"?"月":wdK.period==="w"?"週":"天"} ›</button></div>
   <div class="wd-seg wd-ind">${tab("ind","vol","成交量",wdK.ind)}${tab("ind","kdj","KDJ",wdK.ind)}${tab("ind","macd","MACD",wdK.ind)}${tab("ind","pb","布林%b",wdK.ind)}</div><p class="glrow" style="margin:4px 0 0">${(()=>{const m={vol:["成交量","成交量"],kdj:["KD","KDJ"],macd:["MACD","MACD"],pb:["布林","布林%b"]}[wdK.ind]||["成交量","成交量"];return `<button class="qc" data-term="${m[0]}">${m[1]} 是什麼？</button>`})()}</p>
   <div class="wd-vals">${vals2}</div>
@@ -3602,58 +3580,13 @@ function wdKDraw(){
 }
 // 左右箭頭：虛線往前／往後移一根 K 棒
 function wdKMove(dir){const n=wdK.selN||0;if(!n)return;const i=Math.max(0,Math.min(n-1,(wdK.selAt==null?n-1:wdK.selAt)+dir));if(i===wdK.selAt)return;wdK.sel=i;wdKDraw()}
-/* 波浪理論位置預估（Luna 2026-11-26，可開關）：在畫面上的 K 棒找轉折點（漲跌超過畫面高低差 10% 才算），
-   從最近的最高點或最低點開始數浪：從低點起 1–5 浪再 A、B、C；從高點起 A、B、C 再 1–5。用最後一段算費波南希 0.382／0.5／0.618 */
-let wdWaveOn=(()=>{try{return localStorage.getItem("facai-wave")==="1"}catch(_){return false}})();
-function wdWave(k){const n=k.length;if(n<10)return null;
-  const H=k.map(x=>x[2]),Lw=k.map(x=>x[3]),rg=Math.max(...H)-Math.min(...Lw);if(!(rg>0))return null;
-  // 轉折門檻從畫面高低差的 10% 開始，數出來超過 5 個轉折就放大門檻，只留大波段
-  for(const fr of [.1,.14,.18,.23,.3,.4]){const w=wdWaveZ(k,H,Lw,rg*fr);if(w&&w.P.length-1-w.st<=5)return w}
-  return null}
-function wdWaveZ(k,H,Lw,th){const n=k.length;
-  const P=[];let dir=0,hi=0,lo=0;
-  for(let i=0;i<n;i++){
-    if(dir===0){if(H[i]>=H[hi])hi=i;if(Lw[i]<=Lw[lo])lo=i;if(H[hi]-Lw[lo]>=th){if(hi>lo){P.push({i:lo,p:Lw[lo],t:-1});dir=1;}else{P.push({i:hi,p:H[hi],t:1});dir=-1}}}
-    else if(dir===1){if(H[i]>=H[hi])hi=i;if(H[hi]-Lw[i]>=th){P.push({i:hi,p:H[hi],t:1});dir=-1;lo=i}}
-    else{if(Lw[i]<=Lw[lo])lo=i;if(H[i]-Lw[lo]>=th){P.push({i:lo,p:Lw[lo],t:-1});dir=1;hi=i}}}
-  if(P.length<2||dir===0)return null;
-  // 從畫面上最高點和最低點比較早的那一個開始數（整段大波段）
-  let gH=-1,gL=-1;P.forEach((x,j)=>{if(x.t>0&&(gH<0||x.p>=P[gH].p))gH=j;if(x.t<0&&(gL<0||x.p<=P[gL].p))gL=j});
-  const st=Math.min(gH,gL),up=P[st].t<0,seq=up?["1","2","3","4","5","A","B","C"]:["A","B","C","1","2","3","4","5"];
-  const lab=P.map((x,j)=>j<=st?null:seq[(j-st-1)%8]),m=P.length,cur=seq[(m-1-st)%8];
-  const last=P[m-1],prev=P[m-2],leg=last.p-prev.p,fib=[.382,.5,.618].map(r=>[r,last.p-leg*r]);
-  const wl=t=>{const j=lab.indexOf(t);return j>0?Math.abs(P[j].p-P[j-1].p):null},w1=wl("1"),wA=wl("A");let tg=null;
-  if(cur==="3"&&w1)tg=["第 3 浪常見到 1.618 倍",last.p+w1*1.618];
-  else if(cur==="5"&&w1)tg=["第 5 浪常見和第 1 浪一樣長",last.p+w1];
-  else if(cur==="C"&&wA)tg=["C 浪常見和 A 浪一樣長",last.p-wA];
-  const nm=/\d/.test(cur)?`第 ${cur} 浪`:`${cur} 浪`;
-  const cor=["2","4","B"].includes(cur); // 修正浪才用費波南希回檔；推動浪看延伸目標
-  return {P,lab,st,cur,nm,dir,fib:cor?fib:[],tg,last,cor}}
-/* 波浪明細（Luna 2026-11-26）：每一浪用常見比例估價位，已走完的浪附實際高低點；還沒走到的浪用前面的估計值接著算
-   2 浪回檔 1 浪 0.5～0.618、3 浪＝1 浪×1.618、4 浪回檔 3 浪 0.382、5 浪＝1 浪長、A 回檔整段 1–5 的 0.382、B 反彈 A 的 0.5～0.618、C＝A 浪長 */
-let wdWaveDet=false;
-function wdWaveRows(wv,k){const up=wv.P[wv.st].t<0,seq=up?["1","2","3","4","5","A","B","C"]:["A","B","C","1","2","3","4","5"],act={};
-  wv.P.forEach((x,j)=>{const t=wv.lab[j];if(t!=null)act[t]={p:x.p,d:k[x.i][0]}});
-  const S0=wv.P[wv.st].p,est={},rng={},v=t=>act[t]?act[t].p:est[t];let S=S0,top=null;
-  for(const t of seq){
-    if(t==="1"){if(!up)S=v("C");est[t]=null}
-    else if(t==="2"){const w=v("1")-S;rng[t]=[v("1")-w*.5,v("1")-w*.618];est[t]=rng[t][1]}
-    else if(t==="3")est[t]=v("2")+(v("1")-S)*1.618;
-    else if(t==="4")est[t]=v("3")-(v("3")-v("2"))*.382;
-    else if(t==="5"){est[t]=v("4")+(v("1")-S);top=v("5")}
-    else if(t==="A")est[t]=up?v("5")-(v("5")-S0)*.382:null;
-    else if(t==="B"){const h=up?v("5"):S0,w=h-v("A");rng[t]=[v("A")+w*.5,v("A")+w*.618];est[t]=rng[t][0]}
-    else if(t==="C")est[t]=v("B")-((up?v("5"):S0)-v("A"));}
-  return seq.map(t=>({t,e:est[t],r:rng[t],a:act[t],now:t===wv.cur}))}
 function wdKBind(){
   if(!wdKDraw.bound){wdKDraw.bound=1;
     $("wd-body").addEventListener("click",e=>{const pb=e.target.closest("[data-per]"),ib=e.target.closest("[data-ind]");
       if(pb){wdK.period=pb.dataset.per;wdK.sel=null;wdKDraw();return}
       if(ib){wdK.ind=ib.dataset.ind;wdKDraw();return}
       const yb=e.target.closest("[data-pey]");if(yb){wdK.pey=yb.dataset.pey;wdKDraw();return}
-      const mv=e.target.closest("[data-mv]");if(mv){wdKMove(+mv.dataset.mv);return}
-      if(e.target.closest("[data-wvdet]")){wdWaveDet=!wdWaveDet;wdKDraw();return}
-      if(e.target.closest("[data-wave]")){wdWaveOn=!wdWaveOn;try{localStorage.setItem("facai-wave",wdWaveOn?"1":"0")}catch(_){}wdKDraw();return}});
+      const mv=e.target.closest("[data-mv]");if(mv){wdKMove(+mv.dataset.mv);return}});
     document.addEventListener("keydown",e=>{if(curPage()!=="wdetail"||!wdK.selN||!$("wd-k"))return;if(e.key==="ArrowLeft")wdKMove(-1);else if(e.key==="ArrowRight")wdKMove(1)});
     $("wd-body").addEventListener("pointerdown",e=>{const sv=e.target.closest(".wd-chart");if(!sv)return;
       const r=sv.getBoundingClientRect(),n=+sv.dataset.n,x=(e.clientX-r.left)/r.width*360,i=Math.round((x-4)/((360-44-4)/n)-.5);

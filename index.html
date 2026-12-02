@@ -527,7 +527,8 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 .qm{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-size:17px;font-weight:800;vertical-align:middle;cursor:pointer;padding:0;line-height:1}
 .glrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;font-size:17px;color:var(--muted)}
 .qc{font:inherit;font-size:17px;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
-#gl-pop{z-index:70}.src-d{margin:18px 0 8px}.src-d>summary{list-style:none;cursor:pointer;font-size:15px;color:var(--muted);padding:6px 0}.src-d>summary::-webkit-details-marker{display:none}.src-d>summary::after{content:" ▾"}.src-d[open]>summary::after{content:" ▴"}.src-d .src{margin-top:4px}.zw-ul{list-style:none;padding-left:0}.zw-ul li{margin:6px 0}.fc-ld span{display:block;font-size:18px;margin-top:6px}.fc-ld small{display:block;margin-top:6px;color:var(--muted);font-size:15px}.bt-fold{margin:14px 0}.bt-fold>summary{list-style:none;cursor:pointer;font-size:20px;font-weight:700;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);display:flex;justify-content:space-between;align-items:center}.bt-fold>summary::-webkit-details-marker{display:none}.bt-fold>summary::after{content:"點開 ▾";font-size:16px;font-weight:400;color:var(--muted)}.bt-fold[open]>summary{margin-bottom:12px}.bt-fold[open]>summary::after{content:"收起 ▴"}.bt-mas{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #d4a017;border-radius:12px;background:var(--surface);color:var(--ink);font-size:18px;line-height:1.6;cursor:pointer}.bt-mas>b{display:block;font-size:19px;margin-bottom:4px}.bt-mas .qm{pointer-events:none}
+#gl-pop{z-index:70}.src-d{margin:18px 0 8px}.src-d>summary{list-style:none;cursor:pointer;font-size:15px;color:var(--muted);padding:6px 0}.src-d>summary::-webkit-details-marker{display:none}.src-d>summary::after{content:" ▾"}.src-d[open]>summary::after{content:" ▴"}.src-d .src{margin-top:4px}.zw-ul{list-style:none;padding-left:0}.zw-ul li{margin:6px 0}.fc-ld span{display:block;font-size:18px;margin-top:6px}.fc-ld small{display:block;margin-top:6px;color:var(--muted);font-size:15px}.bt-fold{margin:14px 0}
+.fc-chd>summary{font-size:19px}.bt-fold>summary{list-style:none;cursor:pointer;font-size:20px;font-weight:700;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);display:flex;justify-content:space-between;align-items:center}.bt-fold>summary::-webkit-details-marker{display:none}.bt-fold>summary::after{content:"點開 ▾";font-size:16px;font-weight:400;color:var(--muted)}.bt-fold[open]>summary{margin-bottom:12px}.bt-fold[open]>summary::after{content:"收起 ▴"}.bt-mas{display:block;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border:2px solid #d4a017;border-radius:12px;background:var(--surface);color:var(--ink);font-size:18px;line-height:1.6;cursor:pointer}.bt-mas>b{display:block;font-size:19px;margin-bottom:4px}.bt-mas .qm{pointer-events:none}
 #pe-pop{z-index:70}
 #pe-pop h3{font-size:19px;margin:14px 0 6px}
 .pe-t{border-collapse:collapse;font-size:19px}
@@ -730,7 +731,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M64</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M67</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2392,12 +2393,13 @@ function fcRender(o){o=o||{d:fcData,K:fcK,dd:fcDd,el:"fc-body",nm:"加權指數"
       if(lr!=null&&lr>=0){let up=-1;for(let t=lr+1;t<=cur;t++)if(bU(t)){up=t;break}
         /* 分段加碼提示（Luna 2026-11-30，一直顯示）：賣出後比賣出價每跌一段（正二 10%、其他 5%）先加碼 2 成，和回測同規則 */
         if(FC_LD&&up<0&&!(sd==="🔴"&&(rd<NR||!okM||!okQ))){const lt=j=>j>e&&j<cur?sd:j===cur?sd:sumAt(j);let j0=lr;while(j0-1>=300&&lt(j0-1)==="🔴")j0--;ldSl=Math.min(lr,j0-1+NR)}
-        ch+=sd==="🔴"?(rd<NR||!okM||!okQ?"":`<p class="fc-ch"><b>減碼之後，等${bN}站回 20 日線（現在 ${bP(cur)}）再加碼</b></p>`):up>=0?(cur-up>20?"":`<p class="fc-ch"><b>${dt(up)} ${IXL?"大盤":""}已站回 20 日線，減碼的可以加碼回來</b></p>`):(ps==="🔴"&&sd==="🟡"?`<p class="fc-ch"><b>減碼的等${bN}站回 20 日線（${bP(cur)}）再加碼</b></p>`:`<p class="fc-ch"><b>${IXL?"大盤":""}還沒站回 20 日線（${bP(cur)}），減碼的先別加碼</b></p>`)}
+        ch+=sd==="🔴"?(rd<NR||!okM||!okQ?"":`<p class="fc-ch"><b>減碼之後，等${bN}站回 20 日線（現在 ${bP(cur)}）再加碼</b></p>`):up>=0?(cur-up>20?"":`<details class="bt-fold fc-chd"><summary>加碼提示</summary><p class="fc-ch"><b>${dt(up)} ${IXL?"大盤":""}已站回 20 日線，減碼的可以加碼回來</b></p></details>`):(ps==="🔴"&&sd==="🟡"?`<p class="fc-ch"><b>減碼的等${bN}站回 20 日線（${bP(cur)}）再加碼</b></p>`:`<p class="fc-ch"><b>${IXL?"大盤":""}還沒站回 20 日線（${bP(cur)}），減碼的先別加碼</b></p>`)}
       /* 外資連賣 2 個月＋2 紅燈（Luna 2026-11-23）：打開時，最近一次訊號後還沒站回 20 日線就提醒減碼 */if(FC_FI&&!o.us&&K0&&K0.length>40){const dI=i=>i<K0.length?K0[i][0]:today,rn=j=>{if(o.levC&&twCntNow){const v=twCntNow.get(dI(j));if(v!=null)return v}if(!(j in L3))sumAt(j);const v=L3[j];return v?v.filter(x=>x==="🔴").length:0};const HT=fiHot(o.el==="fc-body"?K0:fcK),m60=i=>{let s=0;for(let j=i-59;j<=i;j++)s+=cl(j);return s/60},ok=j=>fiAct(dI(j))&&fiHotAt(HT,dI(j))&&[0,1,2,3].every(k=>j-k>=300&&rn(j-k)>=2)&&cl(j)<m60(j) /* 2 紅連續 4 天＋跌破季線（Luna 2026-11-23，準確率較高；正二看大盤的紅燈） */;let ft=-1;for(let j=cur;j>=Math.max(300,cur-130);j--)if(ok(j)){ft=j;while(ft-1>=300&&ok(ft-1))ft--;break}
-        if(ft>=0){let bk=-1;for(let t=ft+1;t<=cur;t++)if(bU(t)){bk=t;break}const a=fiPm(dI(ft).slice(0,7)),ms=[fiPm(a),a].map(x=>+x.slice(5)+" 月").join("、");if(bk<0&&FC_LD&&(ldSl<0||ft<ldSl))ldSl=ft;ch+=bk<0?`<p class="fc-ch"><b>🌏 外資連賣 2 個月（${ms}）＋${o.levC?"大盤 ":""}2 個紅燈連續 4 天＋跌破季線（${dt(ft)}），考慮減碼；等${bN}站回 20 日線（${bP(cur)}）再加碼</b></p>`:(cur-bk>20?"":`<p class="fc-ch"><b>🌏 外資連賣＋2 紅燈賣出後，${dt(bk)} ${IXL?"大盤":""}已站回 20 日線，可以加碼</b></p>`)}}
+        if(ft>=0){let bk=-1;for(let t=ft+1;t<=cur;t++)if(bU(t)){bk=t;break}const a=fiPm(dI(ft).slice(0,7)),ms=[fiPm(a),a].map(x=>+x.slice(5)+" 月").join("、");if(bk<0&&FC_LD&&(ldSl<0||ft<ldSl))ldSl=ft;ch+=bk<0?`<p class="fc-ch"><b>🌏 外資連賣 2 個月（${ms}）＋${o.levC?"大盤 ":""}2 個紅燈連續 4 天＋跌破季線（${dt(ft)}），考慮減碼；等${bN}站回 20 日線（${bP(cur)}）再加碼</b></p>`:""}}
       /* 分段加碼（Luna 2026-11-30）：用最早還沒加碼的那次賣出（3 紅燈或外資） */if(FC_LD&&ldSl>=0){const sl=ldSl,sp=cl(sl),st=ldStep(o.el==="fc-body"?"fc":"sfc",o.el==="fc-body"?"TWII":sfcCode)/100;let lo=Infinity;for(let t=sl+1;t<=cur;t++)lo=Math.min(lo,cl(t));
         if(sp>0)ch+=`<p class="fc-ch fc-ld"><b>分段加碼（${dt(sl)} 賣出價 ${f(sp)}）</b>${[1,2,3,4].map(k=>{const v=sp*(1-st*k);return `<span>${lo<=v?"✅":"⬜"} 跌 ${Math.round(st*k*100)}%（${f(v)}）加碼 2 成</span>`}).join("")}<small>剩下的等${bN}站回 20 日線再全部加碼</small></p>`}
       /* 每檔都寫加碼價（Luna 2026-11-22）：沒有加碼提示時，也列出 20 日線 */if(!/20 日線/.test(ch))ch+=`<p class="fc-ch"><b>${IXL?"加碼看大盤 20 日線：":"加碼價（20 日線）："}${bP(cur)}，${IXL?"大盤":""}現在在它${bU(cur)?"上面":"下面"}</b></p>`}catch(e){}
+    /* 燈號變換那行也寫站上 20 日線（Luna 2026-12-02） */if(ch&&/fc-chd/.test(ch)){const m=ch.match(/<\/summary><p class="fc-ch"><b>(\d+\/\d+)/),d0=ch.match(/<p class="fc-ch">(\d+\/\d+) 從/);ch=ch.replace(/(<p class="fc-ch">[^<]*燈變.燈)/,(x,a)=>`${a}，${m&&d0&&m[1]!==d0[1]?m[1]+" ":"也"}站上 20 日線`)}
     /* 總結論「站回 20 日線」旁邊加 ?：點了看加碼後幾次又跌回（Luna 2026-11-30） */if(ch)ch=ch.replace(/(<p class="fc-ch"><b>[^<]*20 日線[^<]*)<\/b><\/p>/,(m,a)=>`${a}</b> <button class="qm" data-maq2="${o.el==="fc-body"?"fc":"sfc"}" aria-label="站回 20 日線加碼後怎麼樣">?</button></p>`);
     const cnG={"🔴":"紅","🟡":"黃","🟢":"綠"};psG=null; // 紅黃燈、綠黃燈都拿掉（Luna 2026-11-19），黃燈只有一種
     SUM=`<div class="fc-light fc-s3"><div class="fc-lt"><span class="fc-dot">${psG?halfDot(psG,sd):sd}</span><b>總結論・${psG?cnG[psG]+cnG[sd]:cnG[sd]}燈：${psG==="🔴"&&sd==="🟡"?"可以先加碼一半":sx}</b></div><div class="fc-3l">${[["大方向",cW],["可不可以買",cB],["預測價格",cP]].map(([n,c],i)=>`<span><i>${c}</i>${n}</span>`).join("")}</div>${ch}</div>`}
@@ -2506,9 +2508,9 @@ function mgsSet(o){if(!o||!o.d||!MKT)return;MKT.margin=[[o.d,o.a]];if(o.tw)MKT.m
 async function mgEtf(){const m=MKT&&MKT.mgSum;if(!m||!m.top||!m.stk)return;let old=null;try{old=JSON.parse(localStorage.getItem("facai-mgc")||"null")}catch(_){}
   if(old&&old.d===m.d)return mgcSet(old);
   /* 2026-11-27 系統檢查：每檔要向 FinMind 抓 2 次，150 檔會用完 FinMind 免費額度，大部分抓不到、只用少數幾檔算出來。
-     改成只算融資市值最大的 60 檔個股＋15 檔 ETF，而且抓到的市值要占 7 成以上才更新，不夠就沿用上次的結果 */
+     改成只算融資市值最大的 60 檔個股＋15 檔 ETF；2026-12-03 Luna 加了 FinMind 金鑰，改回完整 150 檔個股。抓到的抓到的市值要占 7 成以上才更新，不夠就沿用上次的結果 */
   const sum=async L=>{let bc=0,ln=0,tot=0,got=0;for(let i=0;i<L.length;i+=6){const S=L.slice(i,i+6),R=await Promise.all(S.map(([c,,r])=>api(`/api/mgr?c=${c}${r?"&r="+r:""}&v=2`)));R.forEach((r,j)=>{tot+=S[j][1];if(r&&r.b>0&&r.loan>0&&r.c>0){bc+=r.b*r.c;ln+=r.loan;got+=S[j][1]}})}return ln&&got>=tot*.7?bc/ln:null};
-  const [rs,re]=await Promise.all([sum(m.stk.slice(0,60)),sum(m.top)]);if(!rs||!re){if(old)mgcSet(old);return}
+  const [rs,re]=await Promise.all([sum(m.stk),sum(m.top)]);if(!rs||!re){if(old)mgcSet(old);return}
   const S=m.V-m.E,r2=v=>Math.round(v*10000)/100,o={d:m.d,a:r2(m.V/(S/rs+m.E/re)),x:r2(rs),e:r2(re)};
   try{localStorage.setItem("facai-mgc",JSON.stringify(o))}catch(_){}mgcSet(o)}
 // 股票報酬比較、回測：選到的那幾檔向 /api/stk 拿最新日線和當日走勢，每檔每次開網頁只抓一次
@@ -2540,7 +2542,6 @@ async function liveStk(codes){
 const WATCH_KEY="facai-watch3",WATCH_DEFAULT=[
   {name:"ETF",list:["00878","00919","00713","0050","006208","00923","00894","009804","00981A","00685L"]},
   {name:"權值股",list:["2330","2454","2308","2317","3231","2891","2801"]},
-  {name:"期貨",list:["00763U","00642U","00738U","00753L"]},
   {name:"美股",list:["NVDA","GOOG","SPCX","SOXX","VOO","QQQ","TSM","TSMX"]},
   {name:"觀察股",list:[],obs:1}];
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -2553,13 +2554,13 @@ const watchAll=()=>watchGroups.flatMap(g=>g.list);
 function watchSave(){try{localStorage.setItem(WATCH_KEY,JSON.stringify(watchGroups))}catch(_){}}
 function watchLoadSaved(){
   const ok=v=>Array.isArray(v)&&v.every(g=>g&&typeof g.name==="string"&&Array.isArray(g.list));
-  // 2026/10/21 加的「期貨」分頁：舊的自選股清單沒有就插在權值股後面
-  const addFut=v=>{if(!v.some(g=>g.name==="期貨")){const i=v.findIndex(g=>g.name==="權值股");v.splice(i<0?v.length:i+1,0,clone(WATCH_DEFAULT.find(g=>g.name==="期貨")))}return v};
+  // 「期貨」分頁刪掉（Luna 2026-12-03）：舊清單裡的期貨分頁移除一次，之後自己再加就保留
+  const addFut=v=>{let d=false;try{d=!!localStorage.getItem("facai-watch-nofut")}catch(_){}if(!d){v=v.filter(g=>g.name!=="期貨");try{localStorage.setItem("facai-watch-nofut","1")}catch(_){}}return v};
   // 2026/10/24 加的「觀察股」分頁（Luna）：舊清單沒有就加在最後；用 obs 記號認，改名後也不會重複加
   const addObs=v=>{if(!v.some(g=>g.obs))v.push({name:"觀察股",list:[],obs:1});return v};
   // 自己新增、刪除、改名過分頁（facai-watch-own）就不再自動補回「期貨」「觀察股」（Luna 2026-11-18）
   let own=false;try{own=!!localStorage.getItem("facai-watch-own")}catch(_){}
-  try{const v=JSON.parse(localStorage.getItem(WATCH_KEY));if(ok(v)&&v.length){watchGroups=own?v:addObs(addFut(v));watchSave();return}}catch(_){}
+  try{const v=JSON.parse(localStorage.getItem(WATCH_KEY));if(ok(v)&&v.length){watchGroups=own?addFut(v):addObs(addFut(v));watchSave();return}}catch(_){}
   // 上一版的分類（高股息／權值股／個股／美股…）：ETF 類併成 ETF、個股改叫權值股
   try{const v=JSON.parse(localStorage.getItem("facai-watch2"));if(!ok(v))return;
     const g=n=>(v.find(x=>x.name===n)||{list:[]}).list,uniq=a=>[...new Set(a)];

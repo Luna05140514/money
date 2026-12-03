@@ -1023,7 +1023,8 @@ function tlDay(bars) {
     if (dr >= hi && we === n - 1) { dr = null; if (ws > 0) { const e = ws - 1; let s = e; while (s > 0 && !(K[s - 1] > D[s - 1])) s--; let lo = Infinity; for (let i = s; i <= e; i++) lo = Math.min(lo, bars[i][1]); if (lo < c) tg = lo; } } }
   for (let i = n - 3; i >= 3 && tg == null; i--) { const l = bars[i][1]; if (l >= c) continue; let ok = 1; for (let j = i - 3; j <= Math.min(n - 1, i + 3) && ok; j++) { if (j === i) continue; const x = bars[j][1]; if (x < l || (j > i && x === l)) ok = 0; } if (ok) tg = l; }
   // 龍改成「前高」（Luna 2026-12-03：跌下來看前高，差一點點沒關係）：現價上面最近一根比前後各 1 根都高的高點；7 檔對 App 6 檔一樣
-  dr = null; for (let i = n - 2; i >= 1 && dr == null; i--) { const h = bars[i][0]; if (h > c && h > bars[i - 1][0] && h >= bars[i + 1][0]) dr = h; }
+  // 右邊要有 2 根都沒比它高才算（Luna 2026-12-03：盤中今天還沒走完，昨天的高點不能馬上當龍線，加權點進去會錯）
+  dr = null; for (let i = n - 3; i >= 1 && dr == null; i--) { const h = bars[i][0]; if (h > c && h > bars[i - 1][0] && h >= bars[i + 1][0] && h >= bars[i + 2][0]) dr = h; }
   // 虎改成「金叉前的低點」（Luna 2026-12-03 提議死叉前高點；對 App 10 檔：虎 8 檔一樣，比原本 6 檔好；龍維持前高）：
   // 最近一次 KD 黃金交叉那根往前 3 根（含交叉那根）的最低價，要比現價低；不夠低就再往前一次金叉找
   { let t2 = null; for (let i = n - 1; i >= 1 && t2 == null; i--) if (K[i] > D[i] && !(K[i - 1] > D[i - 1])) { let l = Infinity; for (let j = Math.max(0, i - 3); j <= i; j++) l = Math.min(l, bars[j][1]); if (l < c) t2 = l; }

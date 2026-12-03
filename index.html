@@ -731,7 +731,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M67</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M71</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1960,7 +1960,7 @@ async function idxKdLoad(){
   if(!ON_CF||idxKdBusy||!keys||(keys===idxKdKeys&&idxKdAt>Date.now()-6e5))return;idxKdBusy=1;idxKdKeys=keys;idxKdAt=Date.now();
   // 一檔一個請求，各自計算比較不會超過網站的運算時間上限
   // 夜指期和台指期是同一個合約，KD 沿用台指期的日 K
-  const got=await Promise.all(idxItems.map(it=>api(`/api/ixkd?k=${encodeURIComponent(it.key)}&v=${it.key==="txfn"?16:15}`)));idxKdBusy=0;
+  const got=await Promise.all(idxItems.map(it=>api(`/api/ixkd?k=${encodeURIComponent(it.key)}&v=${it.key==="txfn"?19:18}`)));idxKdBusy=0;
   const d=Object.assign({},...got.filter(Boolean));
   if(!Object.keys(d).length)return;Object.assign(idxKd,d);idxInit()}
 function idxInit(){
@@ -3000,7 +3000,7 @@ async function watchMgrLoad(){
 async function watchKdLoad(){
   if(!ON_CF)return;const g=watchGroups[watchTab];if(!g)return;watchMkLoad();watchMgrLoad();
   const need=g.list.filter(c=>idxOf[c]&&!(watchKdAt[c]>Date.now()-6e5));if(!need.length)return;
-  const d=await api(`/api/kd?c=${need.filter(c=>!idxOf[c][4]).join(",")}&us=${need.filter(c=>idxOf[c][4]).join(",")}&v=16`);
+  const d=await api(`/api/kd?c=${need.filter(c=>!idxOf[c][4]).join(",")}&us=${need.filter(c=>idxOf[c][4]).join(",")}&v=20`);
   if(!d){/* 抓不到就過一下再試（Luna 2026-11-20 看到白燈） */watchKdLoad.n=(watchKdLoad.n||0)+1;if(watchKdLoad.n<=3)setTimeout(watchKdLoad,watchKdLoad.n*8000);return}watchKdLoad.n=0;Object.assign(watchKd,d);need.forEach(c=>watchKdAt[c]=Date.now());if(curPage()==="watch")watchRender()}
 function watchMkLoad(){const g=watchGroups[watchTab];if(!g)return;const L=g.list.filter(c=>idxOf[c]);mddLoad(L.map(c=>(idxOf[c][4]?"u:":"c:")+c),()=>{if(curPage()==="watch")watchRender()});mkLoad(L.filter(c=>!idxOf[c][4]),L.filter(c=>idxOf[c][4]),[],()=>{if(curPage()==="watch")watchRender()})}
 // 便宜／合理／昂貴（Luna 2026-10-22）：今年本益比＝即時股價 ÷ 今年法人預估 EPS，和近 5 年本益比區間比（跟詳細頁同一套）；ETF 沒有
@@ -3157,7 +3157,7 @@ async function coinKdLoad(items){
   mkLoad([],[],items.map(it=>it.key),()=>{if(homeCoin())coinInit()});
   mddLoad(items.map(mddKeyIx),()=>{if(homeCoin())coinInit()});
   if(!ON_CF||coinKdAt>Date.now()-6e5)return;coinKdAt=Date.now();
-  const got=await Promise.all(items.map(it=>api(`/api/ixkd?k=${encodeURIComponent(it.key)}&v=15`)));
+  const got=await Promise.all(items.map(it=>api(`/api/ixkd?k=${encodeURIComponent(it.key)}&v=18`)));
   const d=Object.assign({},...got.filter(Boolean));if(!Object.keys(d).length){coinKdAt=0;return}Object.assign(idxKd,d);if(homeCoin())coinInit()}
 // 小分頁（Luna 2026-10-25）：「虛擬幣」BTC、ETH、SOL、BNB；「穩定幣」USDT、USDC
 var hcSub="1";
@@ -3304,7 +3304,7 @@ async function wdRender(c){
   let x=wdCache[c];
   for(let t=0;!x&&t<3;t++){
     if(t){body.innerHTML=head+`<div class="wd-sec"><p class="muted">資料來源有點忙，正在重新抓取（第 ${t+1} 次）…</p></div>`;await new Promise(r=>setTimeout(r,t*2000));if(wdCode!==c||curPage()!=="wdetail")return}
-    x=await api(`/api/detail?${us?"us":"c"}=${encodeURIComponent(c)}&v=11`);if(x&&x.error)x=null;
+    x=await api(`/api/detail?${us?"us":"c"}=${encodeURIComponent(c)}&v=13`);if(x&&x.error)x=null;
   }
   if(x){wdCache[c]=x;watchValFromDetail(c,x)}
   if(!x){delete wdCache[c];body.innerHTML=head+'<div class="wd-sec"><p>暫時抓不到這一檔的資料，請稍後按右上角「重新整理」。</p></div>';return}
@@ -3398,7 +3398,7 @@ async function wdRender(c){
 function wdLivePatch(){
   if(wdK.ix||!wdK.code||!wdK.daily||!wdK.daily.length)return;const lv=watchLive[wdK.code];if(!lv||lv.last==null)return;
   if(lv.o!=null&&lv.date){const k=wdK.daily=wdK.daily.slice(),lb=k[k.length-1],bar=[lv.date,lv.o,lv.h??lv.last,lv.l??lv.last,lv.last,lv.v||0];
-    if(lb[0]===lv.date)k[k.length-1]=bar;else if(lv.date>lb[0])k.push(bar)}
+    /* 同一天：開盤留原本的，最高最低取兩邊較大／較小（奇摩 6620 12/2 開高給 95，實際 96，Luna 2026-12-03） */if(lb[0]===lv.date)k[k.length-1]=[lb[0],lb[1]??bar[1],Math.max(lb[2]??-1e9,bar[2]),Math.min(lb[3]??1e9,bar[3]),bar[4],Math.max(lb[5]||0,bar[5])];else if(lv.date>lb[0])k.push(bar)}
   const hd=document.querySelector("#wd-body .wd-head");if(!hd||!lv.prev)return;
   const f2=v=>v.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2}),d=lv.last-lv.prev,cls=d>0?"up":d<0?"down":"flat";
   const bg=hd.querySelector(".big"),ch=hd.querySelector(".chg");
@@ -3473,12 +3473,14 @@ function wdRawM(d,divs){const m={};let f=1,j;const dv=[...divs].filter(v=>v[1]>0
 function wdTL(a,K,D,m,nn){const n=nn||a.length;if(n<10)return {};const M=i=>m[a[i][0]]||1,c=a[n-1][4]*M(n-1);let dr=null,tg=null;
   let ws=-1,we=-1;
   for(let e=n-1;e>=0&&!dr;){const up=K[e]>D[e];let s=e;while(s>0&&(K[s-1]>D[s-1])===up)s--;
-    if(up&&e>s){let b=s;for(let i=s;i<=e;i++)if(a[i][2]*M(i)>a[b][2]*M(b))b=i;if(b<n-1&&a[b][2]*M(b)>c){dr=[a[b][0],a[b][2],a[b][2]*M(b)];ws=s;we=e}}
+    /* 以前的 1 根金叉也算（Luna 2026-12-03 對照 2454、2317），只有今天剛金叉的不算 */if(up&&(e>s||e<n-1)){let b=s;for(let i=s;i<=e;i++)if(a[i][2]*M(i)>a[b][2]*M(b))b=i;if(b<n-1&&a[b][2]*M(b)>c){dr=[a[b][0],a[b][2],a[b][2]*M(b)];ws=s;we=e}}
     e=s-1}
   // 龍是近一年最高價（創新高）→ 只有虎；虎＝這波上漲前那段 KD 死叉（拉回）的最低點（Luna 2026-11-01，中信金）
   if(dr){let hi=0;for(let i=Math.max(0,n-250);i<n;i++)hi=Math.max(hi,a[i][2]*M(i));
     if(dr[2]>=hi&&we===n-1){dr=null;if(ws>0){let e=ws-1,s=e;while(s>0&&!(K[s-1]>D[s-1]))s--;let b=s;for(let i=s;i<=e;i++)if(a[i][3]*M(i)<a[b][3]*M(b))b=i;if(a[b][3]*M(b)<c)tg=[a[b][0],a[b][3],a[b][3]*M(b)]}}}
   for(let i=n-3;i>=3&&!tg;i--){const l=a[i][3]*M(i);if(l>=c)continue;let ok=1;for(let j=i-3;j<=Math.min(n-1,i+3)&&ok;j++){if(j===i)continue;const x=a[j][3]*M(j);if(x<l||(j>i&&x===l))ok=0}if(ok)tg=[a[i][0],a[i][3],l]}
+  /* 龍改成「前高」（Luna 2026-12-03）：現價上面最近一根比前後各 1 根都高的高點，和 worker tlDay 一樣 */dr=null;for(let i=n-2;i>=1&&!dr;i--){const h=a[i][2]*M(i);if(h>c&&h>a[i-1][2]*M(i-1)&&h>=a[i+1][2]*M(i+1))dr=[a[i][0],a[i][2],h]}
+  /* 虎改成「金叉前的低點」（Luna 2026-12-03）：最近一次 KD 金叉那根往前 3 根（含）最低價、比現價低，和 worker tlDay 一樣 */{let t2=null;for(let i=n-1;i>=1&&!t2;i--)if(K[i]>D[i]&&!(K[i-1]>D[i-1])){let b=-1;for(let j=Math.max(0,i-3);j<=i;j++)if(b<0||a[j][3]*M(j)<a[b][3]*M(b))b=j;if(a[b][3]*M(b)<c)t2=[a[b][0],a[b][3],a[b][3]*M(b)]}if(t2)tg=t2}
   return {dr,tg}}
 function wdKDraw(){
   const box=$("wd-k");if(!box||!wdK.daily.length)return;

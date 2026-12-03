@@ -897,7 +897,9 @@ async function detail(code, us) {
       const lv = (await twLive([code]))[code];
       if (lv && lv.o != null && lv.date >= fixed[fixed.length - 1][0]) {
         const bar = [lv.date, lv.o, lv.h ?? lv.last, lv.l ?? lv.last, lv.last, lv.v];
-        if (lv.date === fixed[fixed.length - 1][0]) fixed[fixed.length - 1] = bar; else fixed.push(bar);
+        // 同一天已有 Yahoo／FinMind 的 K 棒：開盤用它的，最高最低取兩邊較大／較小（奇摩 6620 12/2 開高給 95，實際 96）
+        const lb = fixed[fixed.length - 1];
+        if (lv.date === lb[0]) fixed[fixed.length - 1] = [lb[0], lb[1] ?? bar[1], Math.max(lb[2] ?? -1e9, bar[2]), Math.min(lb[3] ?? 1e9, bar[3]), bar[4], Math.max(lb[5] || 0, bar[5] || 0)]; else fixed.push(bar);
       }
     } catch (_) {}
   }
@@ -1013,13 +1015,19 @@ function tlDay(bars) {
     const rsv = H === L ? 50 : (b[2] - L) / (H - L) * 100; k = k * 2 / 3 + rsv / 3; d = d * 2 / 3 + k / 3; K.push(k); D.push(d); });
   const c = bars[n - 1][2]; let dr = null, tg = null, ws = -1, we = -1;
   for (let e = n - 1; e >= 0 && dr == null;) { const up = K[e] > D[e]; let s = e; while (s > 0 && (K[s - 1] > D[s - 1]) === up) s--;
-    if (up && e > s) { // 至少 2 根；只有今天 1 根剛金叉的不算（Luna 2026-11-08 對照 2330）
+    if (up && (e > s || e < n - 1)) { // 只有今天 1 根剛金叉的不算（Luna 2026-11-08 對照 2330）；以前的 1 根金叉要算（Luna 2026-12-03 對照 2454、2317 的 11/24）
     let b = s; for (let i = s; i <= e; i++) if (bars[i][0] > bars[b][0]) b = i; if (b < n - 1 && bars[b][0] > c) { dr = bars[b][0]; ws = s; we = e; } } // 最高點是今天（還在漲）不算龍（Luna 2026-11-10 對照 App）
     e = s - 1; }
   if (dr != null) { let hi = 0; for (let i = Math.max(0, n - 250); i < n; i++) hi = Math.max(hi, bars[i][0]);
     // 只有「現在這段金叉」創新高才不畫龍；已經回檔的舊高點還是壓力（Luna 2026-11-10 加權週線）
     if (dr >= hi && we === n - 1) { dr = null; if (ws > 0) { const e = ws - 1; let s = e; while (s > 0 && !(K[s - 1] > D[s - 1])) s--; let lo = Infinity; for (let i = s; i <= e; i++) lo = Math.min(lo, bars[i][1]); if (lo < c) tg = lo; } } }
   for (let i = n - 3; i >= 3 && tg == null; i--) { const l = bars[i][1]; if (l >= c) continue; let ok = 1; for (let j = i - 3; j <= Math.min(n - 1, i + 3) && ok; j++) { if (j === i) continue; const x = bars[j][1]; if (x < l || (j > i && x === l)) ok = 0; } if (ok) tg = l; }
+  // 龍改成「前高」（Luna 2026-12-03：跌下來看前高，差一點點沒關係）：現價上面最近一根比前後各 1 根都高的高點；7 檔對 App 6 檔一樣
+  dr = null; for (let i = n - 2; i >= 1 && dr == null; i--) { const h = bars[i][0]; if (h > c && h > bars[i - 1][0] && h >= bars[i + 1][0]) dr = h; }
+  // 虎改成「金叉前的低點」（Luna 2026-12-03 提議死叉前高點；對 App 10 檔：虎 8 檔一樣，比原本 6 檔好；龍維持前高）：
+  // 最近一次 KD 黃金交叉那根往前 3 根（含交叉那根）的最低價，要比現價低；不夠低就再往前一次金叉找
+  { let t2 = null; for (let i = n - 1; i >= 1 && t2 == null; i--) if (K[i] > D[i] && !(K[i - 1] > D[i - 1])) { let l = Infinity; for (let j = Math.max(0, i - 3); j <= i; j++) l = Math.min(l, bars[j][1]); if (l < c) t2 = l; }
+    if (t2 != null) tg = t2; }
   const r = v => v == null ? null : Math.round(v * 100) / 100;
   return [r(dr), r(tg)];
 }
@@ -1067,8 +1075,12 @@ async function kdList(list) {
         const lv = !us && live[code];
         if (lv && lv.h != null && lv.l != null && rows.length) {
           const lb = rows[rows.length - 1];
-          if (lv.date === lb[0]) rows[rows.length - 1] = [lb[0], lv.h, lv.l, lv.last, lb[4]];
-          else if (lv.date > lb[0]) rows.push([lv.date, lv.h, lv.l, lv.last, 0]);
+          // 奇摩的開盤／最高偶爾不對（6620 12/2 開高 96 給 95，Luna 2026-12-03）：同一天取兩邊較高／較低
+          if (lv.date === lb[0]) rows[rows.length - 1] = [lb[0], Math.max(lv.h, lb[1]), Math.min(lv.l, lb[2]), lv.last, lb[4]];
+          else if (lv.date > lb[0]) { // Yahoo 日線還沒有今天：高低再和 Yahoo 的當日高低比一次（奇摩 6620 12/2 最高給 95，實際 96）
+            const m = r.meta || {}, same = m.regularMarketTime && ymdOff(m.regularMarketTime, 8) === lv.date;
+            rows.push([lv.date, same && m.regularMarketDayHigh ? Math.max(lv.h, m.regularMarketDayHigh) : lv.h, same && m.regularMarketDayLow ? Math.min(lv.l, m.regularMarketDayLow) : lv.l, lv.last, 0]);
+          }
         }
         const day = rows.map(x => x.slice(1, 4)), vol = rows.map(x => x[4]);
         rows.forEach(([dt, ...b]) => {

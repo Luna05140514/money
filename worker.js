@@ -1855,6 +1855,11 @@ export default {
         const cs = (url.searchParams.get("c") || "").split(",").filter(c => /^[0-9A-Z]{4,7}$/.test(c)).slice(0, 5);
         return cached(request, ctx, 21600, () => corpTrades(cs));
       }
+      case "/api/ind": {
+        // ?c=2330,2881 → 產業別（股市健檢用，Luna 2026-12-07），資料內嵌不用外抓
+        const cs = (url.searchParams.get("c") || "").split(",").filter(c => /^[0-9A-Z]{4,6}$/.test(c)).slice(0, 200);
+        return new Response(JSON.stringify(Object.fromEntries(cs.map(c => [c, indOf(c)]))), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=86400" } });
+      }
       case "/api/etfa": {
         // ?c=00850 → ETF 全部持股＋產業，6 小時內共用
         const c = url.searchParams.get("c") || "";

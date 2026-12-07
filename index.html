@@ -763,11 +763,12 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 #stock .cmp tr.fold .fh{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}#stk-table.fold-basic tr[data-g=basic] .fh::before,#stk-table.fold-dca tr[data-g=dca] .fh::before{content:"點開看"}
 #stk-table.fold-basic tr.g-basic,#stk-table.fold-dca tr.dca-r:not(.grp){display:none}
 @media (max-width:560px){#stock .cmp th,#stock .cmp td{font-size:13px;padding:8px 2px}#stock .cmp th:first-child,#stock .cmp td:first-child{font-size:13px;width:56px;padding-left:4px}#stock .cmp thead th{font-size:13px}#stock .cmp tr.grp th{font-size:15px;padding:8px}}
+.ck-set{margin:0 0 8px}.ck-setb{font-size:15px;padding:6px 12px;border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:inherit}.ck-rp{font-weight:600}.ck-set .ck-rb{flex-wrap:wrap;justify-content:flex-end}.ck-setb{cursor:pointer}
 </style>
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M103</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M105</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -4087,14 +4088,17 @@ const CHK_GOALS=[["ret","報酬要高"],["vol","波動不要太大"],["dd","下�
 let chkGoal=new Set(["ret","vol","dd","div"]);try{const v=JSON.parse(localStorage.getItem("facai-chk-goal"));if(Array.isArray(v))chkGoal=new Set(v)}catch(_){}
 /* 最後的建議（Luna 2026-12-07：最後再建議怎麼修改） */
 function chkRoleGet(){try{return JSON.parse(localStorage.getItem("facai-chk-role"))||{}}catch(_){return{}}}
-const chkRoleOpen=new Set();
-function chkRoleShow(){const box=$("chk-role");if(!box||!chkP)return;const ov=chkRoleGet(),RL={成長:0,配息:0,加速:0,防守:0},M={成長:[],配息:[],加速:[],防守:[]},tot=chkTot,pc=v=>(v*100).toFixed(1)+"%";
-  chkP.forEach(x=>{const r=ov[x.c]&&RL[ov[x.c]]!=null?ov[x.c]:x.def;RL[r]+=x.v;M[r].push({...x,r,own:!!ov[x.c]})});chkRL=RL;
+const chkRoleOpen=new Set();let chkRoleSet=false;
+/* 一個「⚙ 設定」統一改分類或不算（Luna 2026-12-07 M105）；不算 = 不列入重點占比 */
+function chkRoleShow(){const box=$("chk-role");if(!box||!chkP)return;const ov=chkRoleGet(),RL={成長:0,配息:0,加速:0,防守:0},M={成長:[],配息:[],加速:[],防守:[]},pc=v=>(v*100).toFixed(1)+"%",ex=[];
+  chkP.forEach(x=>{if(ov[x.c]==="不算"){ex.push(x);return}const r=ov[x.c]&&RL[ov[x.c]]!=null?ov[x.c]:x.def;RL[r]+=x.v;M[r].push({...x,r,own:!!ov[x.c]})});chkRL=RL;const tot=Object.values(RL).reduce((a,b)=>a+b,0)||1;
+  const OPTS=[...Object.keys(CHK_REC),"不算"],set=`<div class="ck-set"><button class="ck-setb" data-ckset aria-expanded="${chkRoleSet}">⚙ 設定分類${ex.length?`（${ex.length} 檔不算）`:""}</button>${chkRoleSet?`<div class="ck-rl">${chkP.slice().sort((p,q)=>q.v-p.v).map(x=>{const cur=ov[x.c]==="不算"?"不算":ov[x.c]&&RL[ov[x.c]]!=null?ov[x.c]:x.def;return `<div class="ck-ri"><span><b>${esc(x.nm)}</b><small>${esc(x.c)}${ov[x.c]?"・自己指定":""}</small></span><span class="ck-rb">${OPTS.map(r=>`<button data-ckrr="${esc(x.c)}" data-r="${r}" aria-pressed="${r===cur}">${r}</button>`).join("")}</span></div>`}).join("")}<p class="muted">選「不算」的股票不會算進下面 4 類的比例。</p></div>`:""}</div>`;
   const RD=[["成長","市值型 ETF、其他個股","負責報酬"],["配息","高股息 ETF、金融股","下跌時有息可領"],["加速","正二等槓桿 ETF","報酬高、波動大"],["防守","債券 ETF","跌少一點"]];
-  box.innerHTML=RD.map(([k,a,b])=>{const op=chkRoleOpen.has(k);return `<div class="ck-r ck-rs ck-rk" data-ckr="${k}" role="button" tabindex="0" aria-expanded="${op}"><span class="ck-l"><span class="fa">${op?"▾":"▸"}</span>${k}<small>${a}：${b}</small></span><span class="ck-b"><i style="width:${Math.min(100,RL[k]/tot*100).toFixed(1)}%"></i><em style="left:${CHK_REC[k]}%"></em></span><b>${pc(RL[k]/tot)}<small>建議 ${CHK_REC[k]}%</small></b></div>`
-    +(op?`<div class="ck-rl">${M[k].length?M[k].sort((p,q)=>q.v-p.v).map(x=>`<div class="ck-ri"><span><b>${esc(x.nm)}</b><small>${esc(x.c)}・${pc(x.v/tot)}${x.own?"・自己指定":""}</small></span><span class="ck-rb">${Object.keys(CHK_REC).map(r=>`<button data-ckrr="${esc(x.c)}" data-r="${r}" aria-pressed="${r===x.r}">${r}</button>`).join("")}</span></div>`).join(""):'<p class="muted">這類目前沒有股票。</p>'}</div>`:"")}).join("");
+  box.innerHTML=set+RD.map(([k,a,b])=>{const op=chkRoleOpen.has(k);return `<div class="ck-r ck-rs ck-rk" data-ckr="${k}" role="button" tabindex="0" aria-expanded="${op}"><span class="ck-l"><span class="fa">${op?"▾":"▸"}</span>${k}<small>${a}：${b}</small></span><span class="ck-b"><i style="width:${Math.min(100,RL[k]/tot*100).toFixed(1)}%"></i><em style="left:${CHK_REC[k]}%"></em></span><b>${pc(RL[k]/tot)}<small>建議 ${CHK_REC[k]}%</small></b></div>`
+    +(op?`<div class="ck-rl">${M[k].length?M[k].sort((p,q)=>q.v-p.v).map(x=>`<div class="ck-ri"><span><b>${esc(x.nm)}</b><small>${esc(x.c)}${x.own?"・自己指定":""}</small></span><b class="ck-rp">${pc(x.v/tot)}</b></div>`).join(""):'<p class="muted">這類目前沒有股票。</p>'}</div>`:"")}).join("");
   if(chkLast){const T={成長:"市值型 ETF 或個股",配息:"高股息 ETF 或金融股",加速:"正二",防守:"債券 ETF"},ra=[];Object.entries(CHK_REC).forEach(([k,r])=>{const p=RL[k]/tot*100,d=p-r;if(d>=10)ra.push(`<b>${k}</b> 占 ${p.toFixed(0)}%，比建議 ${r}% 多：新買的錢先放其他類，不用急著賣。`);else if(d<=-10)ra.push(`<b>${k}</b> 占 ${p.toFixed(0)}%，比建議 ${r}% 少：新買的錢可以多放${T[k]}。`)});chkLast.radv=ra;chkAdvShow()}}
 document.addEventListener("click",e=>{const rr=e.target.closest("[data-ckrr]");if(rr){const ov=chkRoleGet(),c=rr.dataset.ckrr,r=rr.dataset.r,x=chkP&&chkP.find(y=>y.c===c);if(x&&x.def===r)delete ov[c];else ov[c]=r;try{localStorage.setItem("facai-chk-role",JSON.stringify(ov))}catch(_){}chkRoleShow();return}
+  if(e.target.closest("[data-ckset]")){chkRoleSet=!chkRoleSet;chkRoleShow();return}
   const k=e.target.closest("[data-ckr]");if(!k)return;const n=k.dataset.ckr;chkRoleOpen.has(n)?chkRoleOpen.delete(n):chkRoleOpen.add(n);chkRoleShow()});
 function chkAdvShow(){const box=$("chk-adv");if(!box||!chkLast)return;const g=chkLast,a=[];(g.radv||[]).forEach(x=>a.push(x));
   (g.tip||[]).forEach(x=>a.push(x));(g.adv||[]).forEach(x=>a.push(x));
@@ -4173,7 +4177,7 @@ async function chkCalc(){
   const kindOf=x=>{const nm=x.nm;if(CHK_TWUS.includes(x.c))return"槓桿 ETF（正二）";if(x.us)return x.etf?"美股 ETF":"美股個股";if(!x.etf)return /^(28|58)\d\d$/.test(x.c)||/金融/.test(CHK_IND[x.c]||"")?"金融股":"台股個股";if(FC_LEV.includes(x.c)||/正2|槓桿|2倍/.test(nm))return"槓桿 ETF（正二）";if(/B$/.test(x.c)||/債/.test(nm))return"債券 ETF";if(chkIsHi(x.c))return"高股息 ETF";if(/台灣50|台50|中型100|市值|MSCI|台灣500|摩台|領袖|臺灣50/.test(nm))return"市值型 ETF";if(/A$/.test(x.c))return"主動式 ETF";return"主題型 ETF"};
   /* 4 類可以點開看有哪些股票，也可以自己指定（Luna 2026-12-07），指定的存在 facai-chk-role */
   chkP=P.map(x=>({c:x.c,nm:x.nm,v:x.v,def:(k=>/高股息|金融股/.test(k)?"配息":/槓桿/.test(k)?"加速":/債券/.test(k)?"防守":"成長")(kindOf(x))}));chkTot=tot;
-  h+=`<div class="ck-card"><h2>重點占比</h2><p class="muted">照你的目標分 4 類，直線是建議比例，點一類可以看裡面的股票、改分類</p><div id="chk-role"></div><p class="muted">想多賺：加速提高到 15～20%（配息少一點）；想跌少一點：防守加到 20%。僅供參考，不是投資建議。</p></div>`;
+  h+=`<div class="ck-card"><h2>重點占比</h2><p class="muted">照你的目標分 4 類，直線是建議比例，點一類可以看裡面的股票，按「⚙ 設定分類」改分類或不算</p><div id="chk-role"></div><p class="muted">想多賺：加速提高到 15～20%（配息少一點）；想跌少一點：防守加到 20%。僅供參考，不是投資建議。</p></div>`;
   /* 持股類型 移除（Luna 2026-12-07） */
   const sizeRows=[["市值前 50 大",v50],["市值 50～100 大",v100],["其他台股（中小型）",vSm],...Object.entries(B).filter(([k])=>k!=="美股個股").sort((a,b)=>b[1]-a[1]),...(B["美股個股"]?[["美股個股",B["美股個股"]]]:[])].filter(r=>r[1]>0);
   /* 大型、中型、小型 移除（Luna 2026-12-07） */
@@ -4220,8 +4224,8 @@ async function chkCalc(){
 }
 async function chkRisk(P,seq){
   const box=$("chk-risk");if(!box)return null;const codes=P.map(x=>x.c);
-  try{await ensure(codes)}catch(_){}
-  const usW=P.filter(x=>x.us).reduce((s,x)=>s+x.w,0),bk=usW>0.5;const [tw,us]=await Promise.all([benchGet(false),usW>0?benchGet(true):null]);
+  try{await ensure([...new Set([...codes,"2330"])])}catch(_){}
+  /* 只跟大盤比，S&P 500 換成台積電 2330（Luna 2026-12-07） */const bk=false,us=null,usW=0;const tw=await benchGet(false);
   if(seq!==chkSeq)return null;const bm=bk?us:tw;
   if(!bm){box.innerHTML='<p class="muted">大盤資料沒抓到（只有在 Cloudflare 網址才算得出來）。</p>';return null}
   const D=STOCK.dates,mo=chkPer==="1y"?12:36,st=new Date(Date.now()+8*36e5);st.setUTCMonth(st.getUTCMonth()-mo);const s0=st.toISOString().slice(0,10);
@@ -4230,13 +4234,13 @@ async function chkRisk(P,seq){
   const miss=P.filter((x,i)=>!S[i]).map(x=>x.nm);
   const vals=[];for(let i=b;i<D.length;i++){let v=0,w=0;S.forEach(s=>{if(!s)return;const a=s.at(i);if(a!=null)s.last=a;v+=s.w*s.last/s.f;w+=s.w});if(bm.has(D[i])&&w>0)vals.push([D[i],v/w])}
   const ser=m=>{const out=[];for(let i=b;i<D.length;i++){const x=m.get(D[i]);if(x)out.push([D[i],x])}return out};
-  const M=chkMet(vals,bm),MT=chkMet(ser(tw||new Map()),tw),MU=us&&usW>0?chkMet(ser(us),us):null;if(!M){box.innerHTML='<p class="muted">資料太少，算不出來。</p>';return null}
-  if(MT)MT.beta=bk?null:1;if(MU)MU.beta=bk?1:null;
-  const cols=[["我的持股",M],["加權指數",MT],...(MU?[["S&P 500",MU]]:[])],f2=v=>v==null?"—":v.toFixed(2),pp=v=>v==null?"—":`<span class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
+  const M=chkMet(vals,bm),MT=chkMet(ser(tw||new Map()),tw),MU=(()=>{const it=stkData["2330"];if(!it)return null;const at=i=>i>=it.s?it.adj[i-it.s]:null,o=[];for(let i=b;i<D.length;i++){const a=at(i);if(a!=null&&tw&&tw.has(D[i]))o.push([D[i],a])}return chkMet(o,tw)})();if(!M){box.innerHTML='<p class="muted">資料太少，算不出來。</p>';return null}
+  if(MT)MT.beta=1;
+  const cols=[["我的持股",M],["加權指數",MT],...(MU?[["台積電",MU]]:[])],f2=v=>v==null?"—":v.toFixed(2),pp=v=>v==null?"—":`<span class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${v.toFixed(1)}%</span>`;
   const R=[["區間總報酬","區間總報酬",x=>pp(x.tot)],["年化波動率","年化波動率",x=>x.vol.toFixed(1)+"%"],["最大回撤","最大回撤",x=>x.dd.toFixed(1)+"%"],["夏普值","夏普值",x=>f2(x.sh)],["Beta 值","Beta",x=>f2(x.beta)]];
-  box.innerHTML=`<table class="sg-tbl ck-m"><thead><tr><th></th>${cols.map(([n])=>`<th>${n}</th>`).join("")}</tr></thead><tbody>${R.map(([l,t,fn])=>`<tr><th><span class="tm" data-term="${t}" role="button" tabindex="0">${l}</span></th>${cols.map(([,m])=>`<td>${m?fn(m):"—"}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="muted">Beta 跟${bk?"S&P 500":"加權指數"}比。${miss.length?`${miss.map(esc).join("、")} 沒有歷史資料，沒算進去。`:""}</p>`;
-  if(chkLast){chkLast.M=M;chkLast.T=bk?MU:MT;chkGoalShow()}
-  return{beta:M.beta,dd:M.dd,bdd:(bk?MU:MT)?(bk?MU:MT).dd:null}}
+  box.innerHTML=`<table class="sg-tbl ck-m"><thead><tr><th></th>${cols.map(([n])=>`<th>${n}</th>`).join("")}</tr></thead><tbody>${R.map(([l,t,fn])=>`<tr><th><span class="tm" data-term="${t}" role="button" tabindex="0">${l}</span></th>${cols.map(([,m])=>`<td>${m?fn(m):"—"}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="muted">Beta 跟加權指數比；台積電是含息。${miss.length?`${miss.map(esc).join("、")} 沒有歷史資料，沒算進去。`:""}</p>`;
+  if(chkLast){chkLast.M=M;chkLast.T=MT;chkGoalShow()}
+  return{beta:M.beta,dd:M.dd,bdd:MT?MT.dd:null}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ckp]");if(!b)return;chkPer=b.dataset.ckp;chkCalc()});
 calc.chk=()=>{chkInit.done=1;chkCalc()};function chkInit(){}
 

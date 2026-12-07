@@ -464,7 +464,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 .sg-tbl{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:8px;font-size:15px;color:var(--ink)}
 .sg-tbl th,.sg-tbl td{white-space:normal;border:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top;line-height:1.4}
 .sg-tbl thead th{background:var(--gold-soft)}
-.sg-tbl tbody th{width:5.5em;font-weight:700;word-break:break-all}
+.sg-tbl.sumq-t tr>:first-child{width:6.5em}.sumq-t tr.on th,.sumq-t tr.on td{background:var(--gold-soft)}.sg-tbl tbody th{width:5.5em;font-weight:700;word-break:break-all}
 .sg-tbl tr.h th{background:var(--bg);color:var(--red);font-size:16px}
 .hits{margin:10px 0 0;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
 .wd-mv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}
@@ -766,7 +766,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M94</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M95</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2383,7 +2383,7 @@ const twRunOf=(K,sig)=>{const m=new Map();for(let t=0,c=0;t<K.length;t++){const 
 function twRunAllGet(prog){if(twRunAll)return Promise.resolve(twRunAll);if(!twRunAllP)twRunAllP=(async()=>{const d=await api("/api/sfcbt?c=TWII&v=3");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,prog||(()=>{}));twRunAll=twRunOf(d.K,sig);twCntAll=twCntOf(d.K,sig);twCAll=d.K;return twRunAll})().catch(()=>{twRunAllP=null;return null});return twRunAllP}
 function twRunNowGet(){if(twRunNow!=null)return Promise.resolve(twRunNow);if(!twRunNowP)twRunNowP=(async()=>{if(!fcK){const d=await api("/api/ixk?k=twii&v=1");if(!d||!d.kline)throw 0;fcK=d.kline}const sig=await fcBtSig(fcK,0,()=>{},false,fcK.length-140);const m=twRunOf(fcK,sig);twCntNow=twCntOf(fcK,sig);twRunNow=m.get(fcK[fcK.length-1][0])||0;return twRunNow})().catch(()=>{twRunNowP=null;return null});return twRunNowP}let FC_RN=[5,5,3]; // FC_R5：3 個都紅燈幾天才賣；加權正二用 3 天（Luna 2026-11-19），每次計算前設定
 // 加權正二的「大方向」一律用加權指數的燈號（Luna 2026-11-19：00685L 回測用大盤的大方向比較好）
-const FC_LEV=["00631L","00663L","00675L","00685L"];let twWMap=null,twWP=null;
+const FC_LEV=["00631L","00663L","00675L","00685L"];const SUMQ={};document.addEventListener("click",e=>{const b=e.target.closest("[data-sumq]");if(!b)return;e.stopPropagation();const h=SUMQ[b.dataset.sumq];if(!h)return;let box=$("gl-pop");if(!box){box=document.createElement("div");box.id="gl-pop";box.className="sg-pop";document.body.appendChild(box);box.addEventListener("click",e=>{if(e.target===box||e.target.closest(".sg-x"))box.hidden=true})}box.innerHTML=`<div class="sg-card gl-card" role="dialog" aria-label="總結論買賣條件"><button class="sg-x" aria-label="關閉">✕ 關閉</button><h2>總結論買賣條件</h2>${h}</div>`;box.hidden=false},true);let twWMap=null,twWP=null;
 function twWGet(){if(twWMap)return Promise.resolve(twWMap);if(!twWP)twWP=(async()=>{if(!fcK){const d=await api("/api/ixk?k=twii&v=1");if(!d||!d.kline)throw 0;fcK=d.kline}const s=await fcBtSig(fcK,0,()=>{},true);twWMap=new Map(fcK.map((r,i)=>[r[0],s[i]&&s[i].W]).filter(x=>x[1]));return twWMap})().catch(()=>{twWP=null;return null});return twWP}
 const isLev=()=>!sfcUs&&FC_LEV.includes(sfcCode);
 /* 費半賣出條件（Luna 2026-11-28，大盤回測可勾選：關／20%／30%）：費半收盤比近一年（252 天）最高跌超過門檻的第一天就賣，
@@ -2549,7 +2549,8 @@ function fcRender(o){o=o||{d:fcData,K:fcK,dd:fcDd,el:"fc-body",nm:"加權指數"
     /* 燈號變換那行也寫站上 20 日線（Luna 2026-12-02） */if(ch&&/fc-chd/.test(ch)){const m=ch.match(/<\/summary><p class="fc-ch"><b>(\d+\/\d+)/),d0=ch.match(/<p class="fc-ch">(\d+\/\d+) 從/);ch=ch.replace(/(<p class="fc-ch">[^<]*燈變.燈)/,(x,a)=>`${a}，${m&&d0&&m[1]!==d0[1]?m[1]+" ":"也"}站上 20 日線`)}
     /* 總結論「站回 20 日線」旁邊加 ?：點了看加碼後幾次又跌回（Luna 2026-11-30） */if(ch)ch=ch.replace(/(<p class="fc-ch"><b>[^<]*20 日線[^<]*)<\/b><\/p>/,(m,a)=>`${a}</b> <button class="qm" data-maq2="${o.el==="fc-body"?"fc":"sfc"}" aria-label="站回 20 日線加碼後怎麼樣">?</button></p>`);
     const cnG={"🔴":"紅","🟡":"黃","🟢":"綠"};psG=null; // 紅黃燈、綠黃燈都拿掉（Luna 2026-11-19），黃燈只有一種
-    SUM=`<div class="fc-light fc-s3"><div class="fc-lt"><span class="fc-dot">${psG?halfDot(psG,sd):sd}</span><b>總結論・${psG?cnG[psG]+cnG[sd]:cnG[sd]}燈：${psG==="🔴"&&sd==="🟡"?"可以先加碼一半":sx}</b></div><div class="fc-3l">${[["大方向",cW],["可不可以買",cB],["預測價格",cP]].map(([n,c],i)=>`<span><i>${c}</i>${n}</span>`).join("")}</div>${ch}</div>`}
+    /* 總結論旁邊 ?：買賣條件表格（Luna 2026-12-07） */{const nR=[cW,cB,cP].filter(x=>x==="🔴").length,lev=!!o.levC,kd=o.el==="fc-body"||lev,aN=fcAccN(o.el==="fc-body"?"TWII":sfcCode,o.us),stp=lev?10:5,rw=[];rw.push(["🔴 減碼",`3 個燈（大方向、可不可以買、預測價格）都紅燈，連續 ${FC_R5} 天${o.twM?`，而且大盤也 3 紅滿 ${FC_R5} 天`:""}${FC_Q60?"，而且收盤跌破季線（60 日線）":""}`,sd==="🔴"]);if(aN)rw.push(["🔴 提早減碼",`週 MACD 死叉時，3 個都紅燈只要連續 ${Math.min(aN,FC_R5)} 天就減碼${o.twM?"（不用等大盤）":""}`,false]);if(FC_FI&&!o.us)rw.push(["🌏 減碼",`外資連續 2 個月賣超，${lev?"大盤 ":""}2 個紅燈連續 4 天，而且收盤跌破季線`,false]);rw.push(["🟡 續抱","紅燈 2 個",nR===2]);rw.push(["🟢 可以加碼","紅燈只有 0～1 個",nR<=1]);rw.push(["➕ 加碼回來",`減碼之後，${lev?"大盤":"收盤"}站回 20 日線`,false]);if(kd)rw.push(["⏸ 先不加碼",`站回 20 日線那天，${lev?"這檔":""}日KD 在 70 以上，就等${lev?"這檔":""}日KD 跌到 30 以下再加碼`,false]);if(FC_LD)rw.push(["➕ 分段加碼",`減碼之後，比賣出價每跌 ${stp}%，先用賣出金額的 ${stp===10?"1、2、3、4 成":"2 成"}加碼（最多 4 次，不看 KD）`,false]);SUMQ[o.el]=`<table class="sg-tbl sumq-t"><thead><tr><th>動作</th><th>條件</th></tr></thead><tbody>${rw.map(([a,b,on])=>`<tr${on?' class="on"':""}><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table><p class="ex">底色＝現在符合的那一列。過去不代表未來。</p>`}
+    SUM=`<div class="fc-light fc-s3"><div class="fc-lt"><span class="fc-dot">${psG?halfDot(psG,sd):sd}</span><b>總結論・${psG?cnG[psG]+cnG[sd]:cnG[sd]}燈：${psG==="🔴"&&sd==="🟡"?"可以先加碼一半":sx}</b> <button class="qm" data-sumq="${o.el}" aria-label="總結論買賣條件">?</button></div><div class="fc-3l">${[["大方向",cW],["可不可以買",cB],["預測價格",cP]].map(([n,c],i)=>`<span><i>${c}</i>${n}</span>`).join("")}</div>${ch}</div>`}
   const TB=[["大方向穩不穩",`<p class="fc-sum">站上 ${k} ／ ${R.length} 條均線：<span class="${cls}">${lab}</span></p>
     <p class="fc-now">${esc(o.nm)} <b>${f(px)}</b>${live>0?"（即時）":""}</p>
     <div class="fc-light"><div class="fc-lt"><span class="fc-dot">${lt}</span><b class="${ltc}">${ltx}${rdS(0)}</b></div>

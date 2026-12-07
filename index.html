@@ -767,7 +767,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M101</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M102</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -4158,10 +4158,10 @@ async function chkCalc(){
   /* 重點占比照實際持股自動列（Luna 2026-12-07：台積電、金融股只是舉例，改成建議的） */
   const IE0=Object.entries(IND).filter(([k])=>!/ETF|期貨|債券|現金|海外|其他持股|美股/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,2);
   /* 重點占比 = 照目標分 4 類（Luna 2026-12-07 同意），用持股本身分，不打散 */
-  const kindOf=x=>{const nm=x.nm;if(x.us)return x.etf?"美股 ETF":"美股個股";if(!x.etf)return"台股個股";if(FC_LEV.includes(x.c)||/正2|槓桿|2倍/.test(nm))return"槓桿 ETF（正二）";if(/B$/.test(x.c)||/債/.test(nm))return"債券 ETF";if(chkIsHi(x.c))return"高股息 ETF";if(/台灣50|台50|中型100|市值|MSCI|台灣500|摩台|領袖|臺灣50/.test(nm))return"市值型 ETF";if(/A$/.test(x.c))return"主動式 ETF";return"主題型 ETF"};
+  const kindOf=x=>{const nm=x.nm;if(x.us)return x.etf?"美股 ETF":"美股個股";if(!x.etf)return /^(28|58)\d\d$/.test(x.c)||/金融/.test(CHK_IND[x.c]||"")?"金融股":"台股個股";if(FC_LEV.includes(x.c)||/正2|槓桿|2倍/.test(nm))return"槓桿 ETF（正二）";if(/B$/.test(x.c)||/債/.test(nm))return"債券 ETF";if(chkIsHi(x.c))return"高股息 ETF";if(/台灣50|台50|中型100|市值|MSCI|台灣500|摩台|領袖|臺灣50/.test(nm))return"市值型 ETF";if(/A$/.test(x.c))return"主動式 ETF";return"主題型 ETF"};
   const KD0={};P.forEach(x=>{const k=kindOf(x);KD0[k]=(KD0[k]||0)+x.v});
-  {const RL={成長:0,配息:0,加速:0,防守:0};Object.entries(KD0).forEach(([k,v])=>{RL[/高股息/.test(k)?"配息":/槓桿/.test(k)?"加速":/債券/.test(k)?"防守":"成長"]+=v});
-  const RD=[["成長","市值型 ETF、個股","負責報酬"],["配息","高股息 ETF","下跌時有息可領"],["加速","正二等槓桿 ETF","報酬高、波動大"],["防守","債券 ETF","跌少一點"]];
+  {const RL={成長:0,配息:0,加速:0,防守:0};Object.entries(KD0).forEach(([k,v])=>{RL[/高股息|金融股/.test(k)?"配息":/槓桿/.test(k)?"加速":/債券/.test(k)?"防守":"成長"]+=v});
+  const RD=[["成長","市值型 ETF、其他個股","負責報酬"],["配息","高股息 ETF、金融股","下跌時有息可領"],["加速","正二等槓桿 ETF","報酬高、波動大"],["防守","債券 ETF","跌少一點"]];
   chkRL=RL;
   h+=`<div class="ck-card"><h2>重點占比</h2><p class="muted">照你的目標分 4 類，直線是建議比例</p>${RD.map(([k,a,b])=>`<div class="ck-r ck-rs"><span class="ck-l">${k}<small>${a}：${b}</small></span><span class="ck-b"><i style="width:${Math.min(100,RL[k]/tot*100).toFixed(1)}%"></i><em style="left:${CHK_REC[k]}%"></em></span><b>${pc(RL[k]/tot)}<small>建議 ${CHK_REC[k]}%</small></b></div>`).join("")}<p class="muted">想多賺：加速提高到 15～20%（配息少一點）；想跌少一點：防守加到 20%。僅供參考，不是投資建議。</p></div>`}
   /* 持股類型 移除（Luna 2026-12-07） */
@@ -4190,7 +4190,7 @@ async function chkCalc(){
   if(etfPart)al.push("有幾檔 ETF 的持股沒抓到，等一下再按重新整理。");
   {const adv=[];if(maxS&&maxS.v/tot>0.2)adv.push(`<b>${esc(maxS.nm)}</b> 占 ${pc(maxS.v/tot)} 太集中：不用急著賣，新買的錢可以放在${maxS.c==="2330"?"台積電比較少的 ETF（例如高股息 ETF 或中型 100）":"其他產業的股票或 ETF"}，慢慢把比重降到 2 成左右。`);
     if(maxI&&maxI[1]/tot>0.4&&!(maxS&&maxS.v/tot>0.2&&CHK_IND[maxS.c]===maxI[0]))adv.push(`<b>${esc(maxI[0])}</b> 占 ${pc(maxI[1]/tot)}：可以多一點金融、傳產或高股息 ETF，平衡一下。`);
-    if(chkRL){const T={成長:"市值型 ETF 或個股",配息:"高股息 ETF",加速:"正二",防守:"債券 ETF"};Object.entries(CHK_REC).forEach(([k,r])=>{const p=chkRL[k]/tot*100,d=p-r;if(d>=10)adv.push(`<b>${k}</b> 占 ${p.toFixed(0)}%，比建議 ${r}% 多：新買的錢先放其他類，不用急著賣。`);else if(d<=-10)adv.push(`<b>${k}</b> 占 ${p.toFixed(0)}%，比建議 ${r}% 少：新買的錢可以多放${T[k]}。`)})}
+    if(chkRL){const T={成長:"市值型 ETF 或個股",配息:"高股息 ETF 或金融股",加速:"正二",防守:"債券 ETF"};Object.entries(CHK_REC).forEach(([k,r])=>{const p=chkRL[k]/tot*100,d=p-r;if(d>=10)adv.push(`<b>${k}</b> 占 ${p.toFixed(0)}%，比建議 ${r}% 多：新買的錢先放其他類，不用急著賣。`);else if(d<=-10)adv.push(`<b>${k}</b> 占 ${p.toFixed(0)}%，比建議 ${r}% 少：新買的錢可以多放${T[k]}。`)})}
     if(levV/tot>0.3)adv.push(`正二占 ${pc(levV/tot)}：大跌時跌得快，可以降到 3 成以下，或照「大盤回測」的總結論減碼和加碼。`);chkLast.adv=adv}
   chkAdvShow();
   const each=()=>{const tb=$("chk-each");if(!tb)return;const lab=(o,t)=>{if(!o||o.k==null)return"—";const m=SG_LOGIC[t][sgHit(o)];return `<span class="sgx ${m[1]}">${m[2]}</span>`};let ex=0,hiK=[];

@@ -769,9 +769,9 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M107</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M110</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
-      <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-go="idx" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
+      <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
     </header>
     <div class="watch-tabs" id="home-stabs" role="tablist" hidden><button role="tab" data-hst="1">股票</button><button role="tab" data-hst="2">工具</button></div>
@@ -785,7 +785,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
       <button class="entry" data-go="idx" data-cat="stk" data-sub="1"><span class="glyph">盤</span><div><h2>全球大盤</h2><p>台股、美股、日韓指數和匯率，含 K 線和短線／長線 KD 訊號</p></div><span class="go">›</span></button>
       <button class="entry" data-go="watch" data-cat="stk" data-sub="1"><span class="glyph">選</span><div><h2>自選股</h2><p>看價格、當天漲跌和短線／長線 KD 訊號</p></div><span class="go">›</span></button>
       <button class="entry" data-go="mkt" data-cat="stk" data-sub="1"><span class="glyph">指</span><div><h2>大盤高低指標</h2><p>景氣燈號、M1B、恐慌指數、三大法人、散戶多空比一次看</p></div><span class="go">›</span></button>
-      <button class="entry" data-go="dd" data-cat="stk" data-sub="1"><span class="glyph">跌</span><div><h2>歷史跌幅</h2><p>大盤過去跌 20% 以上、10～20% 的紀錄，多久漲回來</p></div><span class="go">›</span></button>
+      <button class="entry" data-go="dd" data-cat="stk" data-sub="3"><span class="glyph">跌</span><div><h2>歷史跌幅</h2><p>大盤過去跌 20% 以上、10～20% 的紀錄，多久漲回來</p></div><span class="go">›</span></button>
       <button class="entry" data-go="stock" data-cat="stk" data-sub="3"><span class="glyph">比</span><div><h2>股票報酬比較</h2><p>ETF 與個股的含息報酬走勢、殖利率、費用並排比較</p></div><span class="go">›</span></button>
       <button class="entry" data-go="divc" data-cat="stk" data-sub="3"><span class="glyph">息</span><div><h2>除權息行事曆</h2><p>自選股和持股這個月哪天除息、每股配多少</p></div><span class="go">›</span></button>
       <button class="entry" data-go="hold" data-cat="stk" data-sub="3"><span class="glyph">賺</span><div><h2>我的持股損益</h2><p>輸入股數，看今天漲跌多少、賺賠多少錢</p></div><span class="go">›</span></button>
@@ -1209,9 +1209,9 @@ function pgtFit(p){const b=$(p)&&$(p).querySelector(".bar .brand.pgt");if(!b)ret
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go)});
 // 看盤這組頁面頂端的分頁列（全球大盤／大盤高低指標／自選股），不用回首頁就能切換
 const PG_SHORT={mkt:"高低指標",fc:"大盤回測",sfc:"個股回測",dd:"歷史跌幅",corp:"公司買賣",hold:"持股損益",chk:"健檢",divc:"除權息",stock:"報酬比較",pledge:"質押",debt:"負債比",fire:"財務自由",compound:"複利"};
-const PG_GROUPS=[["idx","watch","mkt","dd"],["stock","divc","hold","chk"],["pledge","debt","fire","compound"]];
+const PG_GROUPS=[["idx","watch","mkt"],["dd","stock","divc","hold","chk"],["pledge","debt","fire","compound"]];
 // 簡易版（Luna 2026-11-01）：頁面上面的分頁也跟著換成簡易版的兩組
-const PG_SIMPLE=[["idx","watch","mkt"],["stock","divc"]];
+const PG_SIMPLE=[["idx","watch"]];
 function pgBuild(simple){document.querySelectorAll("nav.pg-tabs").forEach(n=>n.remove());
 const G=simple?[...PG_SIMPLE,...PG_GROUPS.filter(g=>!g.some(x=>PG_SIMPLE.flat().includes(x)))]:PG_GROUPS;
 /* 大盤回測、個股回測放進歷史跌幅頁裡（Luna 2026-11-21）：上面分頁列標在歷史跌幅 */
@@ -1304,16 +1304,16 @@ $("home-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-ht]"
 $("home-csub").addEventListener("click",e=>{const b=e.target.closest("[data-hc]");if(!b)return;try{localStorage.setItem("facai-home-csub",b.dataset.hc)}catch(_){}homeTab("coin")});
 $("home-sub").addEventListener("click",e=>{const b=e.target.closest("[data-hs]");if(!b)return;try{localStorage.setItem("facai-home-sub",b.dataset.hs)}catch(_){}homeTab("stk")});
 // 簡易版（Luna 2026-11-01）：首頁只有「股票」「工具」兩個分頁，不放虛擬幣、財務計算機；記在 facai-home-mode
-const SIMPLE_STK=["idx","watch","mkt"]; // 大盤回測、個股回測、歷史跌幅只放專業版（Luna 2026-11-19）
+const SIMPLE_STK=["idx","watch"]; /* 簡易版只剩全球大盤、自選股，一頁就好（Luna 2026-12-10 M110） */ // 大盤回測、個股回測、歷史跌幅只放專業版（Luna 2026-11-19）
 // 簡易版不放「我的持股損益」（Luna 2026-11-18；除權息行事曆留著）
 const SIMPLE_NO=["hold","fc","sfc","dd"];
 function homeMode(){let m="full",t="1";try{m=localStorage.getItem("facai-home-mode")||"full";t=localStorage.getItem("facai-home-stab")||"1"}catch(_){}
   const sm=m==="simple";document.querySelectorAll("#home-mode [data-hm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hm===m));
-  $("home-stabs").hidden=!sm;$("home-tabs").hidden=sm;pgBuild(sm);
+  $("home-stabs").hidden=true;$("home-tabs").hidden=sm;pgBuild(sm);
   if(!sm){let k="stk";try{k=localStorage.getItem("facai-home-tab")||"stk"}catch(_){}homeTab(k);return}
   ["home-sub","home-csub","hc-rows","hc-hold"].forEach(id=>$(id).hidden=true);
   document.querySelectorAll("#home-stabs [data-hst]").forEach(b=>b.setAttribute("aria-selected",b.dataset.hst===t));
-  document.querySelectorAll("#home-grid [data-go]").forEach(b=>{const st=SIMPLE_STK.includes(b.dataset.go);b.hidden=t==="1"?!st:(st||b.dataset.cat==="calc"||SIMPLE_NO.includes(b.dataset.go))})}
+  document.querySelectorAll("#home-grid [data-go]").forEach(b=>{const st=SIMPLE_STK.includes(b.dataset.go);b.hidden=!st})}
 $("home-mode").addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;try{localStorage.setItem("facai-home-mode",b.dataset.hm)}catch(_){}homeMode()});
 $("home-stabs").addEventListener("click",e=>{const b=e.target.closest("[data-hst]");if(!b)return;try{localStorage.setItem("facai-home-stab",b.dataset.hst)}catch(_){}homeMode()});
 homeMode();
@@ -3276,8 +3276,8 @@ async function watchValLoad(){
   if(ch&&curPage()==="watch")watchRender()}
 // 自選股頁上方（全球大盤那排分頁下面）顯示加權指數，寫「大盤 24,000」不寫加權指數（Luna 2026-11-18），點了到全球大盤
 // 看盤 4 頁（全球大盤、自選股、高低指標、歷史跌幅）：同一行左邊大盤漲跌、右邊「時間 即時」（Luna 2026-11-18）
-function twiiRows(){return ["idx","mkt","fc","sfc","dd"].map( /* 歷史跌幅又加回大盤膠囊（Luna 2026-11-25） */pid=>{const sec=$(pid);if(!sec)return null;let row=sec.querySelector(".lvrow");
-  if(!row){row=document.createElement("div");row.className="lvrow";const b=document.createElement("button");b.className="twii-bar";b.dataset.go="idx";b.hidden=true;sec._tw=b;if(!twBarPut(sec,b))row.append(b);
+function twiiRows(){return ["idx","mkt","fc","sfc","dd","stock","divc","hold","chk"].map( /* 工具每一頁都放大盤漲跌（Luna 2026-12-10 M108） */ /* 歷史跌幅又加回大盤膠囊（Luna 2026-11-25） */pid=>{const sec=$(pid);if(!sec)return null;let row=sec.querySelector(".lvrow");
+  if(!row){row=document.createElement("div");row.className="lvrow";const b=document.createElement("button");b.className="twii-bar";b.dataset.twt="1";b.hidden=true;sec._tw=b;if(!twBarPut(sec,b))row.append(b);
     const ld=sec.querySelector(".lead[id]"),first=sec.querySelector(".lead");(first||sec.querySelector(":scope>h1")).before(row);if(ld)row.append(ld)}
   return sec._tw||row.firstChild}).filter(Boolean)}
 /* 大盤漲跌小框統一放在上排頁名下面、縮小（Luna 2026-11-21） */
@@ -3289,13 +3289,16 @@ function twBarPut(sec,b){const br=sec&&sec.querySelector(".bar .brand");if(!br)r
     /* 上排只寫時間，不寫日期（Luna 2026-11-21：「9:45 這樣就好」） */
     if(!ld._tm){ld._tm=1;const fix=()=>{const t=ld.textContent,n=t.replace(/資料(更新於)?\s*/,"").replace(/\d{4}[-\/年]\d{1,2}[-\/月]\d{1,2}日?\s*/,"").trim();if(n!==t)ld.textContent=n};fix();new MutationObserver(fix).observe(ld,{childList:true,characterData:true,subtree:true})}}
   return true}
+let twIx=false;try{twIx=localStorage.getItem("facai-twii-ix")==="1"}catch(_){}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-twt]");if(!b)return;e.preventDefault();e.stopPropagation();twIx=!twIx;try{localStorage.setItem("facai-twii-ix",twIx?"1":"0")}catch(_){}twiiBar()},true);
 function twiiBar(){const h1=$("watch-time");if(!h1)return;let el=$("watch-twii");
-  if(!el){el=document.createElement("button");el.id="watch-twii";el.className="twii-bar";el.dataset.go="idx";}
+  if(!el){el=document.createElement("button");el.id="watch-twii";el.className="twii-bar";el.dataset.twt="1";}
   if(!twBarPut($("watch"),el)&&el.parentNode!==h1.parentNode)h1.before(el); // 頁名移到上排後，大盤小框放在「資料更新於」左邊
   const all=[el,$("home-twii"),...twiiRows()];
   const it=IDX&&IDX.items&&IDX.items.find(x=>x.key==="twii");if(!it||!it.pts||!it.pts.length||!(it.prev>0)){all.forEach(x=>{if(x)x.hidden=true});return}
   const last=it.pts[it.pts.length-1][1],d=last-it.prev,cls=d>0?"up":d<0?"down":"flat",f=v=>v.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2});
-  const txt=`大盤 ${d>0?"▲ +":d<0?"▼ −":""}${f(Math.abs(d))}`;
+  /* 點一下切換漲跌點數／大盤指數（Luna 2026-12-10 M109），記在 facai-twii-ix */
+  const txt=twIx?`大盤 ${f(last)}`:`大盤 ${d>0?"▲ +":d<0?"▼ −":""}${f(Math.abs(d))}`;
   // 首頁也放一個：簡易／完整移到右邊，左邊放大盤漲跌（Luna 2026-11-18）
   all.forEach(x=>{if(!x)return;x.hidden=false;x.dataset.dir=cls;x.textContent=txt})} // 照 Luna 截圖（2026-11-18）：膠囊框「大盤 ▼ −140.48」，跌綠底、漲紅底、白字白框
 // 各頁標題移到上排原本「賺大錢發發發」的位置（Luna 2026-11-18）

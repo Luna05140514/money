@@ -1798,6 +1798,20 @@ export default {
         if ((k === "mgo" || k === "keep") && /^\d{4}-\d\d-\d\d$/.test(md)) return cached(request, ctx, 10800, () => k === "mgo" ? mgTpex(md) : mgKeep(md));
         return new Response("{}", { status: 400 });
       }
+      case "/api/adrs": {
+        // 台積電 ADR 溢價（Luna 2026-12-11）：一次只抓一檔 10 年日收盤（CPU 限制），頁面自己對齊算溢價
+        const k = url.searchParams.get("s"), sym = { tw: "2330.TW", us: "TSM", fx: "TWD=X" }[k];
+        if (!sym) return new Response("{}", { status: 400 });
+        return cached(request, ctx, 10800, async () => {
+          const r = await chart(sym, Math.floor(Date.now() / 1000) - Math.round(10.2 * 365 * 86400));
+          if (!r || !r.timestamp) throw new Error("no data");
+          const q = r.indicators.quote[0], h = (r.meta.gmtoffset || 0) / 3600, d = [];
+          r.timestamp.forEach((t, i) => { const v = q.close[i]; if (!(v > 0)) return; if (k === "tw" && !(q.volume[i] > 0) && q.high[i] === q.low[i]) return;
+            const y = ymdOff(t, h), c = +v.toPrecision(6); if (d.length && d[d.length - 1][0] === y) d[d.length - 1][1] = c; else d.push([y, c]); });
+          if (d.length < 200) throw new Error("no data");
+          return { d };
+        });
+      }
       case "/api/mdd": {
         // ?c=2330 或 ?us=NVDA 或 ?k=twii → 一檔的 10 年最大跌幅
         const c = url.searchParams.get("c") || "", us = url.searchParams.get("us") || "", k = url.searchParams.get("k") || "";

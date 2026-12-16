@@ -784,7 +784,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M124</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M126</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2093,14 +2093,14 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
   anaRes=[sS>=3?"hot":sS<=-3?"cold":"mid",sTxt.replace("短線",""),`${sTxt}，${lTxt}。`,tip];anaSum();
   const pgH=id=>{const c=$(id);return c&&c.innerHTML.trim()?c.innerHTML.replace(/^\s*<h2>[^<]*<\/h2>/,""):'<p class="muted" style="font-size:18px">資料載入中…</p>'},TB=["大盤分析","外資台積電","期貨結算"];
-  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}><p class="ana-sum"><b>${sTxt}，${lTxt}。</b>${tip}</p><span class="asof">${K[n-1][0].replace(/-/g,"/")} 收盤後的加權指數，▲ 偏多　▼ 偏空　－ 中性</span>
+  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}><span class="asof">${K[n-1][0].replace(/-/g,"/")} 收盤後的加權指數，▲ 偏多　▼ 偏空　－ 中性</span>
     ${sec("st","短線：價格和籌碼")}${sec("lt","長線：位置高低")}
     <p class="what">僅供參考，不是投資建議。</p></div><div class="ana-pg"${anaTab===1?"":" hidden"}>${pgH("mkt-tsm")}</div><div class="ana-pg"${anaTab===2?"":" hidden"}>${pgH("mkt-fut")}</div>`;if(mktOpen==="mkt-ana")mktShow()}
 /* 大盤分析分 3 頁（Luna 2026-12-16 M122） */
 let anaTab=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-anat]");if(!b)return;anaTab=+b.dataset.anat;const box=b.closest(".mk-clone")||b.closest("#mkt-ana");if(!box){if(anaK){mktOpen="mkt-ana";anaShow()}return}box.querySelectorAll("[data-anat]").forEach(x=>x.setAttribute("aria-selected",x===b));box.querySelectorAll(".ana-pg").forEach((p,i)=>p.hidden=i!==anaTab);const mb=b.closest(".mk-box");if(mb)mb.scrollTop=0});
 /* 總表第一列「大盤分析」，點了跳出全方位分析（Luna：放高低指標內，大盤分析點選） */
 let anaRes=null;function anaSum(){const box=$("mkt-sum");if(!box)return;if(!anaK){anaLoad();futLoad();return}if(!anaRes)return;const old=box.querySelector('[data-jump="mkt-ana"]');if(old)old.remove();
-  const a=document.createElement("a");a.href="#mkt-ana";a.dataset.jump="mkt-ana";a.className="ana-row";a.innerHTML=`<span>大盤分析</span><span class="v">點開看完整 ›</span><span class="pill ${anaRes[0]}">短線${anaRes[1]}</span><span class="ana-s"><b>${anaRes[2]}</b>${anaRes[3]}</span>`;box.prepend(a);anaTabsPlace()}
+  const a=document.createElement("a");a.href="#mkt-ana";a.dataset.jump="mkt-ana";a.className="ana-row";a.innerHTML=`<span>大盤分析</span><span class="v"></span><span class="pill ${anaRes[0]}">短線${anaRes[1]}</span><span class="ana-s"><b>${anaRes[2]}</b>${anaRes[3]}</span>`;box.prepend(a);anaTabsPlace()}
 /* 3 個分頁按鈕放在止跌訊號下面（Luna 2026-12-16 M124） */
 function anaTabsPlace(){const box=$("mkt-sum");if(!box||!anaRes)return;let t=$("mkt-anat");if(!t){t=document.createElement("div");t.id="mkt-anat";t.className="ana-tabs ana-rt";t.innerHTML=["大盤分析","外資台積電","期貨結算"].map((x,i)=>`<button type="button" data-anat="${i}">${x}</button>`).join("")}
   const r=box.querySelector('[data-jump="mkt-stop"]')||box.querySelector('[data-jump="mkt-ana"]');if(r)r.after(t)}

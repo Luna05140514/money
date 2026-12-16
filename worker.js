@@ -535,6 +535,65 @@ async function retailRange(a, b) {
   const d = days.at(-1);
   return [[d.replace(/\//g, "-"), Math.round(-net[d] / oi[d] * 1e4) / 100]];
 }
+/* 台指期／美指期 結算日和多空單（Luna 2026-12-16 M117） */
+function thirdWd(y, m, wd) { const d = new Date(Date.UTC(y, m, 1)); const f = (wd - d.getUTCDay() + 7) % 7; return new Date(Date.UTC(y, m, 1 + f + 14)).toISOString().slice(0, 10); }
+function nextSettle(us) {
+  const now = new Date(Date.now() + 8 * 36e5), today = now.toISOString().slice(0, 10), hm = now.getUTCHours() * 100 + now.getUTCMinutes();
+  let y = now.getUTCFullYear(), m = now.getUTCMonth();
+  for (let i = 0; i < 15; i++, m++) {
+    if (m > 11) { m = 0; y++; }
+    if (us && m % 3 !== 2) continue;
+    const d = thirdWd(y, m, us ? 5 : 3);
+    if (d > today || (d === today && (us || hm < 1330))) return d; // 美指期週五開盤（台灣晚上）結算
+  }
+  return null;
+}
+async function futTw() {
+  for (let back = 0; back < 4; back++) {
+    const a = twDay(back + 25).replace(/-/g, "/"), b = twDay(back).replace(/-/g, "/");
+    const [inst, big] = await Promise.all([
+      taifexCsv("https://www.taifex.com.tw/cht/3/futContractsDateDown", { queryStartDate: a, queryEndDate: b, commodityId: "TXF" }).catch(() => []),
+      taifexCsv("https://www.taifex.com.tw/cht/3/largeTraderFutDown", { queryStartDate: a, queryEndDate: b }).catch(() => []),
+    ]);
+    if (!inst.length) continue;
+    const by = {}; // 每天三列：自營商、投信、外資
+    inst.forEach(r => (by[r[0]] = by[r[0]] || []).push([parseInt(r[9]), parseInt(r[11]), parseInt(r[13])]));
+    const days = Object.keys(by).filter(d => by[d].length >= 3).sort().slice(-7);
+    const top = {};
+    big.forEach(r => { if (r[1].trim() === "TX" && r[3].trim() === "999999" && r[4].trim() === "0") top[r[0]] = [num(r[7]), num(r[8]), num(r[9])]; });
+    return {
+      days: days.map(d => [d.replace(/\//g, "-"), by[d][2], by[d][1][2], by[d][0][2], top[d] || null]), // [日期, 外資[多,空,淨], 投信淨, 自營淨, 前十大[多,空,全市場]]
+    };
+  }
+  return null;
+}
+async function futUs() {
+  const names = { es: "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE", nq: "NASDAQ MINI - CHICAGO MERCANTILE EXCHANGE" };
+  const out = {};
+  await Promise.all(Object.entries(names).map(async ([k, n]) => {
+    const u = "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$select=report_date_as_yyyy_mm_dd,open_interest_all,lev_money_positions_long,lev_money_positions_short,asset_mgr_positions_long,asset_mgr_positions_short&$where=" + encodeURIComponent(`market_and_exchange_names='${n}'`) + "&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=7";
+    const j = await (await get(u)).json();
+    out[k] = j.reverse().map(r => [r.report_date_as_yyyy_mm_dd.slice(0, 10), +r.lev_money_positions_long, +r.lev_money_positions_short, +r.asset_mgr_positions_long, +r.asset_mgr_positions_short, +r.open_interest_all]);
+  }));
+  return out;
+}
+async function futTsm() { // 外資每週買賣台積電（張），週一為一週的開始（Luna 2026-12-16）
+  const st = twDay(200);
+  const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=2330&start_date=${st}`)).json();
+  const wk = {};
+  (j.data || []).forEach(r => { if (r.name !== "Foreign_Investor" && r.name !== "Foreign_Dealer_Self") return;
+    const d = new Date(r.date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); const k = d.toISOString().slice(0, 10);
+    const w = wk[k] = wk[k] || [r.date, 0]; if (r.date > w[0]) w[0] = r.date; w[1] += (r.buy - r.sell) / 1000; });
+  const out = Object.keys(wk).sort().map(k => [k, wk[k][0], Math.round(wk[k][1])]);
+  if (!out.length) throw new Error("no tsm");
+  return out; // [週一, 這週最後有資料的日子, 外資買賣超張數]
+}
+async function futPos() {
+  const [tw, us, tsm] = await Promise.all([futTw().catch(() => null), futUs().catch(() => null), futTsm().catch(() => null)]);
+  const o = { tw, us, tsm, twSet: nextSettle(false), usSet: nextSettle(true) };
+  if (!tw || !us || !tsm) o.__partial = 1;
+  return o;
+}
 async function unzipFile(buf, want) { // 只解出檔名符合 want 的那一個檔
   const u8 = new Uint8Array(buf), dv = new DataView(buf);
   let e = u8.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
@@ -1786,6 +1845,7 @@ export default {
       case "/api/instd": { const d = url.searchParams.get("d") || ""; if (!/^20\d{6}$/.test(d)) return new Response("{}", { status: 400 });
         const t = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, ""); if (d > t) return new Response(JSON.stringify({ d, none: 1 }), { headers: { "Content-Type": "application/json; charset=utf-8" } });
         const wn = url.searchParams.get("nm") === "1"; return cached(request, ctx, 30 * 86400, async () => { const o = await instDay(d, t); if (!wn) delete o.nm; return o }); } // 法人動向：過去的日子不會變，快取 30 天（Luna 2026-11-25）
+      case "/api/fut": return cached(request, ctx, 3 * 3600, futPos); // 台指期／美指期 結算日和多空單（Luna 2026-12-16）
       case "/api/fim": return cached(request, ctx, 6 * 3600, fiMonths); // 外資每月買賣超（億，含外資自營），最近 3 個月（Luna 2026-11-23）
       case "/api/mval": {
         // ?k=pe 台股本益比、?k=mg 大盤融資維持率；盤後資料，3 小時內共用

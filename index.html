@@ -784,7 +784,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M126</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M129</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2040,17 +2040,15 @@ function futVerdict(s,why){return s>=2?`<b class="up">結算前可能被拉高</
 function futShow(){const el=document.getElementById("mkt-fut");if(!el||!futD)return;const D=futD;let h=`<h2>台指期／美指期 結算日和多空單</h2>`;
   const twA=D.tw&&D.tw.days?D.tw.days.filter(r=>r[1][0]+r[1][1]>0):[],tw=twA.length?twA:null; /* 期交所沒公布完的日子是 0，不算 */
   if(tw){const L=tw.at(-1),f=L[1],nets=tw.map(r=>r[1][2]),j=futJump(nets,"今天");const tp=L[4],tn=tp?tp[0]-tp[1]:null;
-    let s=futScore(j,nets);if(tw.length>=6&&tp&&tw[tw.length-6][4]){const m=tn-(tw[tw.length-6][4][0]-tw[tw.length-6][4][1]);if(Math.abs(m)>=3000)s+=Math.sign(m)}
+    let s=futScore(j,nets); /* 只看外資（Luna 2026-12-16 M127：投信、前十大拿掉） */
     h+=`<div class="fut-b"><h3>台指期</h3>
     <p class="fut-set">結算日 <b>${D.twSet?D.twSet.slice(5).replace("-","/")+"（"+futWd(D.twSet)+"）":"—"}</b> ${D.twSet?futLeft(D.twSet):""}</p>
-    <p class="fut-big">外資 多單 <b>${futN(f[0])}</b> 口　空單 <b>${futN(f[1])}</b> 口<br>${futNet(f[2])}</p>
+    <p class="fut-big">外資 ${futNet(f[2])}</p>
     ${j?`<p class="fut-j">${j.txt}</p>`:""}
-    ${tp?`<p class="fut-s">前十大交易人：多單 ${futN(tp[0])}　空單 ${futN(tp[1])}　${tn<0?"淨空":"淨多"} ${futN(tn)} 口</p>`:""}
-    <p class="fut-s">投信 ${L[2]<0?"淨空":"淨多"} ${futN(L[2])} 口　自營商 ${L[3]<0?"淨空":"淨多"} ${futN(L[3])} 口</p>
-    <p class="fut-v">${futVerdict(s,["外資空單回補、大戶加多單","外資空單增加、大戶加空單"])}</p>
+    <p class="fut-v">${futVerdict(s,["外資空單回補","外資空單增加"])}</p>
     <p class="fut-dt">期交所 ${L[0].slice(5).replace("-","/")} 收盤後資料，每天下午 3 點後更新</p></div>`}
   const us=D.us;if(us&&(us.es||us.nq)){let s=0,rows="";[["es","標普 500"],["nq","那斯達克"]].forEach(([k,nm])=>{const a=us[k];if(!a||!a.length)return;const L=a.at(-1),nets=a.map(r=>r[1]-r[2]),j=futJump(nets,"這週");s+=futScore(j,nets);
-      rows+=`<div class="fut-u"><p class="fut-big"><b>${nm}</b>　避險基金 多單 ${futN(L[1])}　空單 ${futN(L[2])}<br>${futNet(L[1]-L[2])}</p>${j?`<p class="fut-j">${j.txt}</p>`:""}<p class="fut-s">退休基金等法人 ${L[3]-L[4]<0?"淨空":"淨多"} ${futN(L[3]-L[4])} 口</p></div>`});
+      rows+=`<div class="fut-u"><p class="fut-big"><b>${nm}</b>　避險基金 ${futNet(L[1]-L[2])}</p>${j?`<p class="fut-j">${j.txt}</p>`:""}<p class="fut-s">退休基金等法人 ${L[3]-L[4]<0?"淨空":"淨多"} ${futN(L[3]-L[4])} 口</p></div>`});
     const dt=(us.es||us.nq).at(-1)[0];
     h+=`<div class="fut-b"><h3>美指期</h3>
     <p class="fut-set">結算日 <b>${D.usSet?D.usSet.slice(5).replace("-","/")+"（"+futWd(D.usSet)+"）":"—"}</b> ${D.usSet?futLeft(D.usSet):""}</p>
@@ -2103,7 +2101,7 @@ let anaRes=null;function anaSum(){const box=$("mkt-sum");if(!box)return;if(!anaK
   const a=document.createElement("a");a.href="#mkt-ana";a.dataset.jump="mkt-ana";a.className="ana-row";a.innerHTML=`<span>大盤分析</span><span class="v"></span><span class="pill ${anaRes[0]}">短線${anaRes[1]}</span><span class="ana-s"><b>${anaRes[2]}</b>${anaRes[3]}</span>`;box.prepend(a);anaTabsPlace()}
 /* 3 個分頁按鈕放在止跌訊號下面（Luna 2026-12-16 M124） */
 function anaTabsPlace(){const box=$("mkt-sum");if(!box||!anaRes)return;let t=$("mkt-anat");if(!t){t=document.createElement("div");t.id="mkt-anat";t.className="ana-tabs ana-rt";t.innerHTML=["大盤分析","外資台積電","期貨結算"].map((x,i)=>`<button type="button" data-anat="${i}">${x}</button>`).join("")}
-  const r=box.querySelector('[data-jump="mkt-stop"]')||box.querySelector('[data-jump="mkt-ana"]');if(r)r.after(t)}
+  const r=box.querySelector('[data-jump="mkt-ana"]');if(r)r.after(t)} /* M129：改回放在大盤分析結論下面（Luna） */
 function mktInit(){
   if(!MKT){$("mkt-cards").innerHTML='<p class="note">指標資料還沒載入。</p>';return}
   $("mkt-lead").textContent=upd(MKT.updated);

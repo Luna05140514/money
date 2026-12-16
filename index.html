@@ -278,8 +278,10 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .mcard .what{margin:8px 0 0;font-size:14px}
 .mgex{font-size:19px;margin:6px 0 2px}.mgex b{font-size:22px}.mgex small{font-size:14px;color:var(--muted);margin-left:4px}.mgc h2{font-size:20px}.mgc .asof{font-size:15px;color:var(--muted);margin:2px 0 6px}.mg-row{padding:10px 0;border-top:1px solid var(--line)}.mg-k{font-size:18px;font-weight:700}.mg-k small{font-size:14px;font-weight:400;color:var(--muted)}.mg-v{display:flex;gap:16px;font-size:18px;margin:4px 0;font-family:var(--num)}.mg-v b{font-size:22px}.mg-v .down{color:var(--down)}.mg-v .up{color:var(--up)}.mgc .what{font-size:15px;color:var(--muted);margin:10px 0 0}.mgc .pill{display:inline-block;font-size:16px;font-weight:700;padding:3px 12px}.mkt-sum .ana-s{grid-column:1/-1;font-size:20px;line-height:1.6;background:var(--gold-soft);border-radius:12px;padding:12px 14px;margin-top:2px}.mkt-sum .ana-s b{display:block;font-size:23px;margin-bottom:2px}.mkt-sum .ana-row>span:first-child{font-size:20px;font-weight:800}.mkt-sum .ana-row .v{font-size:15px;color:var(--muted)}.mkt-sum .ana-row .pill{font-size:16px}
 #mkt-fut h2,#mkt-tsm h2{margin:0;font-size:19px}
+.ana-tabs{display:flex;gap:6px;margin:10px 0 8px}.ana-tabs button{flex:1;font:inherit;font-size:16px;padding:9px 4px;border-radius:10px;border:1px solid var(--line,#ddd);background:none;color:inherit}.ana-tabs button[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
 .tsm-l{font-size:19px;line-height:1.7;margin:4px 0 10px;padding-left:22px}
-.tsm-t{font-size:16px;margin-top:6px}
+.tsm-t{font-size:16px;margin-top:10px}
+.tsm-p{font-size:17px;margin-top:4px;width:100%}.tsm-p td{text-align:center;padding:6px 2px}.tsm-p td small{display:block;font-size:12px}.tsm-p th{padding-left:4px;padding-right:4px}.tsm-p tr.on{background:var(--gold-soft)}.tsm-p th small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 #mkt-fut h3{font-size:19px;margin:4px 0 6px;padding-left:8px;border-left:4px solid var(--gold)}
 .fut-b{border-top:1px solid var(--line,#e5e0d5);padding-top:10px;margin-top:10px}
 .fut-set{font-size:19px;margin:4px 0}
@@ -782,7 +784,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M118</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M122</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2009,35 +2011,34 @@ function anaKdTxt(kd){const n=kd.length,[k,d]=kd[n-1];let x=null;for(let i=n-1;i
   const pos=k>=80?"高檔":k<=30?"低檔":"中間",s=x?(x[0]==="金叉"?(x[1]<=30?"低檔金叉":"金叉"):(x[1]>=70?"高檔死叉":"死叉")):(k>d?"K 在 D 上面":"K 在 D 下面");
   const tone=x?(x[0]==="金叉"?1:-1):k<=20?1:k>=80?-1:k>d?1:-1;return{k,d,pos,s,tone,txt:`K ${k.toFixed(0)}，${pos}・${s}`}}
 /* 外資買賣台積電連幾週（Luna 2026-12-16 M118）：近 5 年回測，只放 6 成以上的機率 */
-const TSM_ST={b:{2:[23,["之後 1 個月","漲",78],["之後 3 個月","漲",70]],3:[16,["之後 1 個月","漲",81],["之後 3 個月","漲",75]],4:[10,["之後 1 個月","漲",60],["之後 3 個月","漲",60],["之後半年","漲",90]]},
-  s:{2:[31,["之後 1 週","跌",60],["之後 1 個月","跌",60],["之後 3 個月","漲",66]],3:[19,["之後 1 週","跌",63],["之後 3 個月","漲",72]],4:[17,["之後 3 個月","漲",88],["之後半年","漲",67]]}};
+const TSM_ST={b:{2:[18,50,78,61,65],3:[17,59,82,65,75],4:[14,57,57,57,85]},s:{2:[18,44,50,65,65],3:[18,44,56,59,71],4:[15,40,40,64,71]}}; /* 只相反 1 週不算反轉（Luna 2026-12-16 M121） */ /* [次數, 之後 1 週／1 個月／3 個月／半年 上漲機率%] */
 function tsmShow(){const el=document.getElementById("mkt-tsm"),a=futD&&futD.tsm;if(!el||!a||!a.length)return;
-  const W=a.filter(w=>w[2]!==0),last=W.at(-1),s=Math.sign(last[2]);let n=0;for(let i=W.length-1;i>=0&&Math.sign(W[i][2])===s;i--)n++;
+  const W=a.filter(w=>w[2]!==0),last=W.at(-1),sg=W.map(w=>Math.sign(w[2]));let s=sg[0],b0=0;for(let i=1;i<sg.length;i++)if(sg[i]!==s&&sg[i-1]!==s&&i-1>b0){s=sg[i];b0=i-1}const n=W.length-b0; /* 連 2 週相反才算反轉 */
   const td=new Date(Date.now()+8*36e5),dow=td.getUTCDay(),open=last[0]===a.at(-1)[0]&&last[1]<new Date(Date.parse(last[0])+4*864e5).toISOString().slice(0,10)&&dow>=1&&dow<=5;
   const bs=s>0?"b":"s",k=Math.min(n,4),st=TSM_ST[bs][k],word=s>0?"買":"賣";
   const fd=d=>d.slice(5).replace("-","/");
-  let h=`<h2>外資買賣台積電</h2><p class="fut-v">外資已經<b class="${s>0?"up":"dn"}">連${word} ${n} 週</b>${open?"（這週還沒結束）":""}</p>`;
-  if(st)h+=`<p class="fut-big">過去 5 年連${word} ${k===4?"4 週以上":k+" 週"}（${st[0]} 次）之後：</p><ul class="tsm-l">${st.slice(1).map(r=>`<li>${r[0]}：<b class="${r[1]==="漲"?"up":"dn"}">${r[2]}% 會${r[1]}</b></li>`).join("")}</ul>`;
-  else h+=`<p class="fut-j">連 2 週以上才有參考的機率。</p>`;
-  h+=`<table class="dd-t tsm-t"><thead><tr><th>那一週</th><th>外資買賣超</th></tr></thead><tbody>${a.slice(-6).reverse().map(w=>`<tr><td>${fd(w[0])}～${fd(w[1])}</td><td class="${w[2]>0?"up":w[2]<0?"dn":""}">${w[2]>0?"買超":"賣超"} ${futN(w[2])} 張</td></tr>`).join("")}</tbody></table>
-  <p class="fut-dt">只列出機率 6 成以上的結果，用 2021/12～2026/12 的資料算，次數不多。外資＝外資及陸資＋外資自營商。<br>僅供參考，不是投資建議。</p>`;
-  el.innerHTML=h;el.hidden=false}
+  let h=`<h2>外資買賣台積電</h2><p class="fut-v">外資已經<b class="${s>0?"up":"down"}">連${word} ${n} 週</b>${open?"（這週還沒結束）":""}</p><p class="fut-s">從 ${W[b0][0].slice(5).replace("-","/")} 那週開始算。中間只相反 1 週不算反轉，要連 2 週相反才算。</p>`;
+  const cell=p=>p>=60?`<b class="up">${p}%</b><small class="up">會漲</small>`:p<=40?`<b class="down">${100-p}%</b><small class="down">會跌</small>`:`<span class="muted">—</span>`;
+  h+=`${n<2?'<p class="fut-j">連 2 週以上才有參考的機率。</p>':""}<p class="fut-big" style="margin-top:10px">過去 5 年，連買／連賣之後的機率：</p><table class="dd-t tsm-p"><thead><tr><th></th><th>1週</th><th>1月</th><th>3月</th><th>半年</th></tr></thead><tbody>${["b","s"].map(x=>[2,3,4].map(q=>{const r=TSM_ST[x][q],on=x===bs&&q===k;return `<tr${on?' class="on"':""}><th>${x==="b"?"連買":"連賣"} ${q===4?"4 週以上":q+" 週"}<small>${r[0]} 次${on?"・現在":""}</small></th>${r.slice(1).map(p=>`<td>${cell(p)}</td>`).join("")}</tr>`}).join("")).join("")}</tbody></table>`;
+  h+=`<table class="dd-t tsm-t"><thead><tr><th>那一週</th><th>外資買賣超</th></tr></thead><tbody>${a.slice(-6).reverse().map(w=>`<tr><td>${fd(w[0])}～${fd(w[1])}</td><td class="${w[2]>0?"up":w[2]<0?"down":""}">${w[2]>0?"買超":"賣超"} ${futN(w[2])} 張</td></tr>`).join("")}</tbody></table>
+  <p class="fut-dt">只寫出機率 6 成以上的，其他是「—」。用 2021/12～2026/12 的資料算，次數不多。外資＝外資及陸資＋外資自營商。<br>僅供參考，不是投資建議。</p>`;
+  el.innerHTML=h}
 /* 台指期／美指期 結算日和多空單（Luna 2026-12-16 M117）：/api/fut */
 let futD=null,futLoading=false;
-async function futLoad(){if(futD||futLoading||!ON_CF)return;futLoading=true;try{const d=await api("/api/fut?v=2");if(d&&(d.tw||d.us||d.tsm)){futD=d;futShow();tsmShow()}}catch(_){}futLoading=false}
+async function futLoad(){if(futD||futLoading||!ON_CF)return;futLoading=true;try{const d=await api("/api/fut?v=3");if(d&&(d.tw||d.us||d.tsm)){futD=d;futShow();tsmShow();if(anaK)anaShow()}}catch(_){}futLoading=false}
 const futN=n=>Math.abs(Math.round(n)).toLocaleString("en-US");
 const futWd=d=>"日一二三四五六"[new Date(d+"T00:00:00Z").getUTCDay()];
 function futLeft(d){const t=new Date(Date.now()+8*36e5).toISOString().slice(0,10);const n=Math.round((Date.parse(d)-Date.parse(t))/864e5);return n<=0?"就是今天":`還有 ${n} 天`}
-function futNet(n){return n<0?`淨空單 <b class="dn">${futN(n)}</b> 口`:`淨多單 <b class="up">${futN(n)}</b> 口`}
+function futNet(n){return n<0?`淨空單 <b class="down">${futN(n)}</b> 口`:`淨多單 <b class="up">${futN(n)}</b> 口`}
 /* 突然增加：這一期淨部位的變化 ÷ 前 5 期平均每期變化（取絕對值） */
 function futJump(nets,unit){const L=nets.length;if(L<3)return null;const d=nets[L-1]-nets[L-2],pr=[];for(let i=Math.max(1,L-6);i<L-1;i++)pr.push(Math.abs(nets[i]-nets[i-1]));const avg=pr.reduce((a,b)=>a+b,0)/pr.length||1,x=Math.abs(d)/avg;
   const was=nets[L-2],what=was<0?(d<0?"淨空單增加":"淨空單減少"):(d>0?"淨多單增加":"淨多單減少");
   const lv=x>=2?`<b class="up">突然${what.slice(-2)} ⚠</b>`:x>=1?"比平常多":"正常";
   return {d,x,txt:`${unit}${what} ${futN(d)} 口，5 ${unit==="這週"?"週":"日"}平均每${unit==="這週"?"週":"天"} ${futN(avg)} 口 → ${x.toFixed(1)} 倍，${lv}`}}
 function futScore(j,nets){let s=0;if(j){const sg=Math.sign(j.d);s+=j.x>=2?2*sg:j.x>=1?sg:0}const L=nets.length;if(L>=6){const m=nets[L-1]-nets[L-6];if(Math.abs(m)>=3000)s+=Math.sign(m)}return s}
-function futVerdict(s,why){return s>=2?`<b class="up">結算前可能被拉高</b>（${why[0]}）`:s<=-2?`<b class="dn">結算前可能被壓低</b>（${why[1]}）`:`<b>看起來正常</b>（多空單沒有明顯變化）`}
+function futVerdict(s,why){return s>=2?`<b class="up">結算前可能被拉高</b>（${why[0]}）`:s<=-2?`<b class="down">結算前可能被壓低</b>（${why[1]}）`:`<b>看起來正常</b>（多空單沒有明顯變化）`}
 function futShow(){const el=document.getElementById("mkt-fut");if(!el||!futD)return;const D=futD;let h=`<h2>台指期／美指期 結算日和多空單</h2>`;
-  const tw=D.tw&&D.tw.days&&D.tw.days.length?D.tw.days:null;
+  const twA=D.tw&&D.tw.days?D.tw.days.filter(r=>r[1][0]+r[1][1]>0):[],tw=twA.length?twA:null; /* 期交所沒公布完的日子是 0，不算 */
   if(tw){const L=tw.at(-1),f=L[1],nets=tw.map(r=>r[1][2]),j=futJump(nets,"今天");const tp=L[4],tn=tp?tp[0]-tp[1]:null;
     let s=futScore(j,nets);if(tw.length>=6&&tp&&tw[tw.length-6][4]){const m=tn-(tw[tw.length-6][4][0]-tw[tw.length-6][4][1]);if(Math.abs(m)>=3000)s+=Math.sign(m)}
     h+=`<div class="fut-b"><h3>台指期</h3>
@@ -2056,7 +2057,7 @@ function futShow(){const el=document.getElementById("mkt-fut");if(!el||!futD)ret
     ${rows}<p class="fut-v">${futVerdict(s>=3?2:s<=-3?-2:0,["避險基金空單回補","避險基金空單增加"])}</p>
     <p class="fut-dt">美國 CFTC ${dt.slice(5).replace("-","/")}（週二）資料，每週六更新一次</p></div>`}
   h+=`<p class="fut-dt">「突然增加」＝這一次的變化比前 5 次平均多 2 倍以上。結算日前大戶突然加空單或回補，常會讓指數被壓低或拉高，但不一定會發生。<br>僅供參考，不是投資建議。</p>`;
-  el.innerHTML=h;el.hidden=false}
+  el.innerHTML=h}
 async function anaLoad(){if(anaK||anaLoading||!ON_CF)return;anaLoading=true;try{const d=await api("/api/ixk?k=twii&v=1");if(d&&d.kline&&d.kline.length>80){anaK=d.kline;anaShow()}}catch(_){}anaLoading=false}
 function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLoad();return}
   const K=anaK,n=K.length,C=K.map(r=>r[4]),H=K.map(r=>r[2]),L=K.map(r=>r[3]),V=K.map(r=>r[5]||0),c=C[n-1],f=v=>Math.round(v).toLocaleString("zh-TW"),dt=s=>(+s.slice(5,7))+"/"+(+s.slice(8,10));
@@ -2091,9 +2092,12 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   const tip=bt>0?"已經打底確認，可以照計畫分批加碼。":bt===0&&base?`有打底跡象，等站回 20 日線＋日KD 低檔金叉兩個都出現再確認${retest?`；跌破 ${f(retest)} 可能再測前低 ${f(L[li])}`:""}。`:top?"有做頭跡象，先不要追高。":sS<=-3?"還在往下，先不急著加碼，等止跌訊號。":sS>=3?"趨勢向上，續抱就好，不用追高。":"方向還不明，照原本的計畫就好。";
   const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
   anaRes=[sS>=3?"hot":sS<=-3?"cold":"mid",sTxt.replace("短線",""),`${sTxt}，${lTxt}。`,tip];anaSum();
-  el.innerHTML=`<h2>大盤分析</h2><p class="ana-sum"><b>${sTxt}，${lTxt}。</b>${tip}</p><span class="asof">${K[n-1][0].replace(/-/g,"/")} 收盤後的加權指數，▲ 偏多　▼ 偏空　－ 中性</span>
+  const pgH=id=>{const c=$(id);return c&&c.innerHTML.trim()?c.innerHTML.replace(/^\s*<h2>[^<]*<\/h2>/,""):'<p class="muted" style="font-size:18px">資料載入中…</p>'},TB=["大盤分析","外資台積電","期貨結算"];
+  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}><p class="ana-sum"><b>${sTxt}，${lTxt}。</b>${tip}</p><span class="asof">${K[n-1][0].replace(/-/g,"/")} 收盤後的加權指數，▲ 偏多　▼ 偏空　－ 中性</span>
     ${sec("st","短線：價格和籌碼")}${sec("lt","長線：位置高低")}
-    <p class="what">僅供參考，不是投資建議。</p>`;if(mktOpen==="mkt-ana")mktShow()}
+    <p class="what">僅供參考，不是投資建議。</p></div><div class="ana-pg"${anaTab===1?"":" hidden"}>${pgH("mkt-tsm")}</div><div class="ana-pg"${anaTab===2?"":" hidden"}>${pgH("mkt-fut")}</div>`;if(mktOpen==="mkt-ana")mktShow()}
+/* 大盤分析分 3 頁（Luna 2026-12-16 M122） */
+let anaTab=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-anat]");if(!b)return;anaTab=+b.dataset.anat;const box=b.closest(".mk-clone")||b.closest("#mkt-ana");if(!box)return;box.querySelectorAll("[data-anat]").forEach(x=>x.setAttribute("aria-selected",x===b));box.querySelectorAll(".ana-pg").forEach((p,i)=>p.hidden=i!==anaTab);const mb=b.closest(".mk-box");if(mb)mb.scrollTop=0});
 /* 總表第一列「大盤分析」，點了跳出全方位分析（Luna：放高低指標內，大盤分析點選） */
 let anaRes=null;function anaSum(){const box=$("mkt-sum");if(!box)return;if(!anaK){anaLoad();futLoad();return}if(!anaRes)return;const old=box.querySelector('[data-jump="mkt-ana"]');if(old)old.remove();
   const a=document.createElement("a");a.href="#mkt-ana";a.dataset.jump="mkt-ana";a.className="ana-row";a.innerHTML=`<span>大盤分析</span><span class="v">點開看完整 ›</span><span class="pill ${anaRes[0]}">短線${anaRes[1]}</span><span class="ana-s"><b>${anaRes[2]}</b>${anaRes[3]}</span>`;box.prepend(a)}

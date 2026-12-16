@@ -558,7 +558,7 @@ async function futTw() {
     if (!inst.length) continue;
     const by = {}; // 每天三列：自營商、投信、外資
     inst.forEach(r => (by[r[0]] = by[r[0]] || []).push([parseInt(r[9]), parseInt(r[11]), parseInt(r[13])]));
-    const days = Object.keys(by).filter(d => by[d].length >= 3).sort().slice(-7);
+    const days = Object.keys(by).filter(d => by[d].length >= 3 && by[d][2][0] + by[d][2][1] > 0).sort().slice(-7); // 下午 3 點前期交所先放 0，不算
     const top = {};
     big.forEach(r => { if (r[1].trim() === "TX" && r[3].trim() === "999999" && r[4].trim() === "0") top[r[0]] = [num(r[7]), num(r[8]), num(r[9])]; });
     return {

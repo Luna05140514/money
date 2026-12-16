@@ -270,9 +270,10 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .pill.mid{background:var(--gold-soft);color:var(--ink)}
 .pill.cold{background:var(--cold-bg);color:var(--cold)}
 /* 高低指標分組標題、顏色層次（Luna 2026-12-16 M134） */
-.mkt-sum .mgh{margin:14px -6px 2px;padding:6px 10px;border-radius:8px;font-size:15px;font-weight:700;border-left:5px solid var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparent);color:var(--ink)}
+.mkt-sum .mgh{margin:14px -6px 2px;padding:8px 10px;border-radius:8px;font-size:19px;font-weight:800;text-align:center;letter-spacing:.05em;background:var(--gc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--gc) 35%,transparent)}
+.mkt-sum a.mg{--gc:#c9a23a;margin:0 -6px;padding-left:10px;padding-right:6px;border-left:5px solid var(--gc);background:color-mix(in srgb,var(--gc) 9%,transparent)}.mkt-sum a.mg.g2{--gc:#5b7fb5}.mkt-sum a.mg.g3{--gc:#c8102e}.mkt-sum a.mg.g4{--gc:#2e8b57}
 .dvrow.today{background:var(--gold-soft);box-shadow:inset 5px 0 0 var(--gold,#c9a23a)}.dvrow.today .d small{color:var(--red);font-weight:700}.mkt-sum a>span:first-child{white-space:nowrap}
-.mgh.g1{--gc:#c9a23a}.mgh.g2{--gc:#5b7fb5}.mgh.g3{--gc:#c8102e}.mgh.g4{--gc:#2e8b57}
+.mgh.g1{--gc:#b8901f}.mgh.g2{--gc:#5b7fb5}.mgh.g3{--gc:#c8102e}.mgh.g4{--gc:#2e8b57}
 .mkt-sum a>span:first-child{font-weight:600;color:var(--ink)}
 .mkt-sum .pill{font-size:13.5px;font-weight:700;padding:3px 11px}
 .mkt-sum .pill.hot{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hot) 35%,transparent)}.mkt-sum .pill.cold{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cold) 35%,transparent)}
@@ -792,7 +793,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M134</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M136</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1982,7 +1983,8 @@ function brdLab(p){return p<=5?["cold","接近歷史低點"]:p<=20?["cold","偏�
 /* 高低指標分組（Luna 2026-12-16：重點不好看，加顏色分層次） */
 const MGH=[["mkt-ndc","g1","💰 景氣和資金"],["mkt-keep","g2","🏦 融資"],["mkt-vix","g3","😨 市場情緒"],["mkt-inst","g4","👥 籌碼和止跌"]];
 function mktGroups(){const box=$("mkt-sum");if(!box)return;box.querySelectorAll(".mgh").forEach(x=>x.remove());
-  MGH.forEach(([id,c,t])=>{const r=box.querySelector(`[data-jump="${id}"]`);if(r){const h=document.createElement("div");h.className="mgh "+c;h.textContent=t;r.before(h)}})}
+  box.querySelectorAll("a.mg").forEach(a=>a.classList.remove("mg","g1","g2","g3","g4"));
+  MGH.forEach(([id,c,t])=>{const r=box.querySelector(`[data-jump="${id}"]`);if(r){const h=document.createElement("div");h.className="mgh "+c;h.textContent=t;r.before(h);let x=r;while(x&&!x.classList.contains("mgh")){if(x.tagName==="A")x.classList.add("mg",c);x=x.nextElementSibling}}})}
 {let busy=0;const mo=new MutationObserver(()=>{if(busy)return;busy=1;mktGroups();mo.takeRecords();busy=0});const b=document.getElementById("mkt-sum");if(b)mo.observe(b,{childList:true})}
 function brdSum(){const box=$("mkt-sum"),d=brdD;if(!box||!d)return;const old=box.querySelector('[data-jump="mkt-brd"]');if(old)old.remove();
   const [t,lab]=brdLab(d.pct),a=document.createElement("a");a.href="#mkt-brd";a.dataset.jump="mkt-brd";

@@ -551,18 +551,15 @@ function nextSettle(us) {
 async function futTw() {
   for (let back = 0; back < 4; back++) {
     const a = twDay(back + 25).replace(/-/g, "/"), b = twDay(back).replace(/-/g, "/");
-    const [inst, big] = await Promise.all([
+    const [inst] = await Promise.all([
       taifexCsv("https://www.taifex.com.tw/cht/3/futContractsDateDown", { queryStartDate: a, queryEndDate: b, commodityId: "TXF" }).catch(() => []),
-      taifexCsv("https://www.taifex.com.tw/cht/3/largeTraderFutDown", { queryStartDate: a, queryEndDate: b }).catch(() => []),
     ]);
     if (!inst.length) continue;
     const by = {}; // 每天三列：自營商、投信、外資
     inst.forEach(r => (by[r[0]] = by[r[0]] || []).push([parseInt(r[9]), parseInt(r[11]), parseInt(r[13])]));
     const days = Object.keys(by).filter(d => by[d].length >= 3 && by[d][2][0] + by[d][2][1] > 0).sort().slice(-7); // 下午 3 點前期交所先放 0，不算
-    const top = {};
-    big.forEach(r => { if (r[1].trim() === "TX" && r[3].trim() === "999999" && r[4].trim() === "0") top[r[0]] = [num(r[7]), num(r[8]), num(r[9])]; });
     return {
-      days: days.map(d => [d.replace(/\//g, "-"), by[d][2], by[d][1][2], by[d][0][2], top[d] || null]), // [日期, 外資[多,空,淨], 投信淨, 自營淨, 前十大[多,空,全市場]]
+      days: days.map(d => [d.replace(/\//g, "-"), by[d][2], by[d][1][2], by[d][0][2], null]), // [日期, 外資[多,空,淨], 投信淨, 自營淨, null]（前十大 M132 拿掉）
     };
   }
   return null;
@@ -593,6 +590,26 @@ async function futPos() {
   const o = { tw, us, tsm, twSet: nextSettle(false), usSet: nextSettle(true) };
   if (!tw || !us || !tsm) o.__partial = 1;
   return o;
+}
+/* 全球股市站上 200 日線的比例（Luna 2026-12-16）：30 個國家／地區股市 ETF，Yahoo 1 年日線 */
+const BRD = "SPY EWJ EWG EWU EWQ EWC EWA EWZ EWW EWT EWY EWS EWH EWL EWN EWP EWI EWD EZA EWM THD EIDO EPHE ECH TUR EPOL ENZL EIS INDA MCHI".split(" ");
+async function breadth() {
+  const all = {};
+  for (let i = 0; i < BRD.length; i += 20) Object.assign(all, await (await get("https://query1.finance.yahoo.com/v8/finance/spark?range=1y&interval=1d&symbols=" + BRD.slice(i, i + 20).join(","))).json());
+  const ma = (c, end) => { let s = 0; for (let k = end - 199; k <= end; k++) s += c[k]; return s / 200; };
+  let up = 0, n = 0, up20 = 0, n20 = 0, date = "";
+  const above = [];
+  for (const k of BRD) {
+    const x = all[k]; if (!x || !x.close) continue;
+    const c = [], t = [];
+    x.close.forEach((v, j) => { if (v != null) { c.push(v); t.push(x.timestamp[j]); } });
+    const L = c.length - 1; if (L < 220) continue;
+    n++; if (c[L] > ma(c, L)) { up++; above.push(k); }
+    n20++; if (c[L - 20] > ma(c, L - 20)) up20++;
+    const d = new Date(t[L] * 1000 - 5 * 36e5).toISOString().slice(0, 10); if (d > date) date = d;
+  }
+  if (n < 20) throw new Error("breadth few");
+  return { date, n, up, pct: Math.round(up / n * 1000) / 10, pct20: Math.round(up20 / n20 * 1000) / 10, above };
 }
 async function unzipFile(buf, want) { // 只解出檔名符合 want 的那一個檔
   const u8 = new Uint8Array(buf), dv = new DataView(buf);
@@ -1752,49 +1769,6 @@ async function marginEst(code, r0) {
 // 公司買賣股票（Luna 2026-11-01，目前只看龍巖 5530、寶島科 5312）：Yahoo 奇摩股市「公告」裡的「取得／處分有價證券」重大訊息
 // Yahoo 只留最近約一年（35 則左右），抓到的存在快取 400 天，舊的不會不見
 const CORP_REQ = `{"requests":{"g0":{"resource":"ApacStreamService","operation":"read","params":{"ui":{"summary":true,"view":"mega"},"category":"CUSTOM:NEWS","cgParams":{"overrides":{"listAlias":"finance-TW-zh-Hant-TW-ticker-press-release","listId":"91953860-06f2-11eb-bfef-6f1d3995cd22","queryVariables":"{\\"tickerSymbol\\":[\\"5530.TW\\",\\"5530.TWO\\"]}"}},"releasesParams":{"limit":20,"offset":0},"ncpParams":{"query":{"adsSlotsEnabled":true,"id":"twfinance-partner-stream","namespace":"abu","version":"v1","listAlias":"finance-tw-zh-hant-tw-ticker-press-release","listId":"91953860-06f2-11eb-bfef-6f1d3995cd22","s":["5530.TW","5530.TWO"]}},"useNCP":true,"useCG":true,"useCGV2":true,"batches":{"pagination":true,"size":20,"timeout":1300,"total":170},"content_type":"qsp"}}},"context":{"feature":"useCG,useCGV2","intl":"tw","lang":"zh-Hant-TW","region":"TW","site":"finance","device":"desktop"}}`;
-async function corpOne(code) {
-  const ent = t => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/<[^>]+>/g, "");
-  // 第一頁：Yahoo 公告頁本身（最近 20 則）；第二頁起用頁面給的「下一頁」接著抓
-  const items = [], seen = new Set();
-  let sym = code + ".TWO", h = await (await get(`https://tw.stock.yahoo.com/quote/${sym}/announcement`)).text();
-  if (!/StretchedBox/.test(h)) { sym = code + ".TW"; h = await (await get(`https://tw.stock.yahoo.com/quote/${sym}/announcement`)).text(); }
-  const re = /<h3 class="Mt\(0\) Mb\(8px\)"><a href="([^"]+)"[^>]*><u class="StretchedBox"><\/u>([^<]*)<\/a><\/h3><p[^>]*>([^<]*)<\/p>/g;
-  let m; while ((m = re.exec(h))) { const title = ent(m[2]); if (seen.has(title + m[1])) continue; seen.add(title + m[1]); items.push({ id: m[1], title, summary: ent(m[3]), link: m[1] }); }
-  const pm = h.match(/"pagination":\{"nextParams":\{"after":"([^"]+)"/);
-  if (pm) {
-    try {
-      const b = JSON.parse(CORP_REQ.replaceAll("5530", code));
-      b.requests.g0.params.ncpParams.body = { gqlVariables: { lightyearList: { pagination: { nextParams: { after: pm[1], first: 20 } } } } };
-      const j = await (await get("https://tw.stock.yahoo.com/_td-stock/api/resource?intl=tw&lang=zh-Hant-TW&region=TW&site=finance&device=desktop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) })).json();
-      for (const x of (j.g0 && j.g0.data && j.g0.data.stream_items) || []) if (x.title && x.summary) items.push({ id: x.link || x.id, title: x.title, summary: x.summary, link: x.link || x.url });
-    } catch (_) {}
-  }
-  const g = (t, re) => { const m = t.match(re); return m ? m[1].trim() : null; };
-  return items.filter(x => /(取得|處分)[^】]*有價證券/.test(x.title)).map(x => {
-    const t = x.summary.replace(/\s+/g, " "), dm = t.match(/日\s*期[:：]\s*(\d{4})年(\d{2})月(\d{2})日/);
-    return {
-      id: x.id, d: dm ? `${dm[1]}-${dm[2]}-${dm[3]}` : "", act: /處分/.test(x.title) ? "賣" : "買", sum: /累積/.test(x.title) ? 1 : 0,
-      name: g(t, /證券名稱[:：]\s*(.+?)\s*2\.\s*交易日期/), when: g(t, /交易日期[:：]\s*(.+?)\s*3\./),
-      qty: g(t, /交易數量[:：]\s*([\d,，.]+\s*(?:股|張|單位)?)/), px: g(t, /每單位價格(?:\(元\))?[:：]\s*(.+?)\s*交易總金額/),
-      amt: g(t, /交易總金額(?:\(元\))?[:：]\s*([^:：]+?)\s*6\./), pl: (g(t, /處分利益（或損失）（[^）]*）[:：]\s*(.+?)\s*7\./) || "").replace(/^處分(利益|損失)[:：]\s*/, "").replace(/[（(].*$/, "") || null,
-      hold: g(t, /持有數量[:：]\s*([\d,，.]+\s*(?:股|張|單位)?)/), link: x.link,
-    };
-  });
-}
-async function corpTrades(codes) {
-  const out = {}; let partial = false;
-  for (const c of codes) {
-    const key = new Request(`https://corp.cache/${c}`), cache = caches.default;
-    let old = []; try { const r = await cache.match(key); if (r) old = await r.json(); } catch (_) {}
-    let now = null; try { now = await corpOne(c); } catch (_) { partial = true; }
-    const m = new Map(old.map(x => [x.id, x])); (now || []).forEach(x => m.set(x.id, x));
-    const list = [...m.values()].sort((a, b) => a.d < b.d ? 1 : -1);
-    if (now) await cache.put(key, new Response(JSON.stringify(list), { headers: { "Cache-Control": "public, max-age=34560000" } }));
-    out[c] = list;
-  }
-  return partial ? { ...out, __partial: 1 } : out;
-}
-
 export default {
   async fetch(request, env, ctx) {
     FM_TOKEN = (env && env.FINMIND_TOKEN) || "";
@@ -1845,6 +1819,7 @@ export default {
       case "/api/instd": { const d = url.searchParams.get("d") || ""; if (!/^20\d{6}$/.test(d)) return new Response("{}", { status: 400 });
         const t = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, ""); if (d > t) return new Response(JSON.stringify({ d, none: 1 }), { headers: { "Content-Type": "application/json; charset=utf-8" } });
         const wn = url.searchParams.get("nm") === "1"; return cached(request, ctx, 30 * 86400, async () => { const o = await instDay(d, t); if (!wn) delete o.nm; return o }); } // 法人動向：過去的日子不會變，快取 30 天（Luna 2026-11-25）
+      case "/api/brd": return cached(request, ctx, 6 * 3600, breadth); // 全球股市站上 200 日線比例（Luna 2026-12-16）
       case "/api/fut": return cached(request, ctx, 3 * 3600, futPos); // 台指期／美指期 結算日和多空單（Luna 2026-12-16）
       case "/api/fim": return cached(request, ctx, 6 * 3600, fiMonths); // 外資每月買賣超（億，含外資自營），最近 3 個月（Luna 2026-11-23）
       case "/api/mval": {
@@ -1857,20 +1832,6 @@ export default {
         if (k === "cls" && /^\d{4}-\d\d-\d\d$/.test(md)) return cached(request, ctx, 10800, () => mgClose(md));
         if ((k === "mgo" || k === "keep") && /^\d{4}-\d\d-\d\d$/.test(md)) return cached(request, ctx, 10800, () => k === "mgo" ? mgTpex(md) : mgKeep(md));
         return new Response("{}", { status: 400 });
-      }
-      case "/api/adrs": {
-        // 台積電 ADR 溢價（Luna 2026-12-11）：一次只抓一檔 10 年日收盤（CPU 限制），頁面自己對齊算溢價
-        const k = url.searchParams.get("s"), sym = { tw: "2330.TW", us: "TSM", fx: "TWD=X" }[k];
-        if (!sym) return new Response("{}", { status: 400 });
-        return cached(request, ctx, 10800, async () => {
-          const r = await chart(sym, Math.floor(Date.now() / 1000) - Math.round(10.2 * 365 * 86400));
-          if (!r || !r.timestamp) throw new Error("no data");
-          const q = r.indicators.quote[0], h = (r.meta.gmtoffset || 0) / 3600, d = [];
-          r.timestamp.forEach((t, i) => { const v = q.close[i]; if (!(v > 0)) return; if (k === "tw" && !(q.volume[i] > 0) && q.high[i] === q.low[i]) return;
-            const y = ymdOff(t, h), c = +v.toPrecision(6); if (d.length && d[d.length - 1][0] === y) d[d.length - 1][1] = c; else d.push([y, c]); });
-          if (d.length < 200) throw new Error("no data");
-          return { d };
-        });
       }
       case "/api/mdd": {
         // ?c=2330 或 ?us=NVDA 或 ?k=twii → 一檔的 10 年最大跌幅
@@ -1923,11 +1884,6 @@ export default {
         const r0 = +url.searchParams.get("r") || 0; // r=6 上市、r=5 上櫃：不用再查是哪個市場
         if (/^[0-9A-Z]{4,7}$/.test(c)) return cached(request, ctx, r0 ? 21600 : 10800, () => marginEst(c, r0 === 5 || r0 === 6 ? r0 : 0));
         return new Response("{}", { status: 400 });
-      }
-      case "/api/corp": {
-        // ?c=5530,5312 → 公司自己買賣股票的公告，6 小時內共用
-        const cs = (url.searchParams.get("c") || "").split(",").filter(c => /^[0-9A-Z]{4,7}$/.test(c)).slice(0, 5);
-        return cached(request, ctx, 21600, () => corpTrades(cs));
       }
       case "/api/ind": {
         // ?c=2330,2881 → 產業別（股市健檢用，Luna 2026-12-07），資料內嵌不用外抓

@@ -278,7 +278,7 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .mcard .what{margin:8px 0 0;font-size:14px}
 .mgex{font-size:19px;margin:6px 0 2px}.mgex b{font-size:22px}.mgex small{font-size:14px;color:var(--muted);margin-left:4px}.mgc h2{font-size:20px}.mgc .asof{font-size:15px;color:var(--muted);margin:2px 0 6px}.mg-row{padding:10px 0;border-top:1px solid var(--line)}.mg-k{font-size:18px;font-weight:700}.mg-k small{font-size:14px;font-weight:400;color:var(--muted)}.mg-v{display:flex;gap:16px;font-size:18px;margin:4px 0;font-family:var(--num)}.mg-v b{font-size:22px}.mg-v .down{color:var(--down)}.mg-v .up{color:var(--up)}.mgc .what{font-size:15px;color:var(--muted);margin:10px 0 0}.mgc .pill{display:inline-block;font-size:16px;font-weight:700;padding:3px 12px}.mkt-sum .ana-s{grid-column:1/-1;font-size:20px;line-height:1.6;background:var(--gold-soft);border-radius:12px;padding:12px 14px;margin-top:2px}.mkt-sum .ana-s b{display:block;font-size:23px;margin-bottom:2px}.mkt-sum .ana-row>span:first-child{font-size:20px;font-weight:800}.mkt-sum .ana-row .v{font-size:15px;color:var(--muted)}.mkt-sum .ana-row .pill{font-size:16px}
 #mkt-fut h2,#mkt-tsm h2{margin:0;font-size:19px}
-.ana-tabs{display:flex;gap:6px;margin:10px 0 8px}.ana-tabs button{flex:1;font:inherit;font-size:16px;padding:9px 4px;border-radius:10px;border:1px solid var(--line,#ddd);background:none;color:inherit}.ana-tabs button[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
+.ana-tabs{display:flex;gap:6px;margin:10px 0 8px}.ana-rt{margin:4px 0 10px}.ana-tabs button{flex:1;font:inherit;font-size:16px;padding:9px 4px;border-radius:10px;border:1px solid var(--line,#ddd);background:none;color:inherit}.ana-tabs button[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
 .tsm-l{font-size:19px;line-height:1.7;margin:4px 0 10px;padding-left:22px}
 .tsm-t{font-size:16px;margin-top:10px}
 .tsm-p{font-size:17px;margin-top:4px;width:100%}.tsm-p td{text-align:center;padding:6px 2px}.tsm-p td small{display:block;font-size:12px}.tsm-p th{padding-left:4px;padding-right:4px}.tsm-p tr.on{background:var(--gold-soft)}.tsm-p th small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
@@ -784,7 +784,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M122</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M124</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2097,10 +2097,13 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
     ${sec("st","短線：價格和籌碼")}${sec("lt","長線：位置高低")}
     <p class="what">僅供參考，不是投資建議。</p></div><div class="ana-pg"${anaTab===1?"":" hidden"}>${pgH("mkt-tsm")}</div><div class="ana-pg"${anaTab===2?"":" hidden"}>${pgH("mkt-fut")}</div>`;if(mktOpen==="mkt-ana")mktShow()}
 /* 大盤分析分 3 頁（Luna 2026-12-16 M122） */
-let anaTab=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-anat]");if(!b)return;anaTab=+b.dataset.anat;const box=b.closest(".mk-clone")||b.closest("#mkt-ana");if(!box)return;box.querySelectorAll("[data-anat]").forEach(x=>x.setAttribute("aria-selected",x===b));box.querySelectorAll(".ana-pg").forEach((p,i)=>p.hidden=i!==anaTab);const mb=b.closest(".mk-box");if(mb)mb.scrollTop=0});
+let anaTab=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-anat]");if(!b)return;anaTab=+b.dataset.anat;const box=b.closest(".mk-clone")||b.closest("#mkt-ana");if(!box){if(anaK){mktOpen="mkt-ana";anaShow()}return}box.querySelectorAll("[data-anat]").forEach(x=>x.setAttribute("aria-selected",x===b));box.querySelectorAll(".ana-pg").forEach((p,i)=>p.hidden=i!==anaTab);const mb=b.closest(".mk-box");if(mb)mb.scrollTop=0});
 /* 總表第一列「大盤分析」，點了跳出全方位分析（Luna：放高低指標內，大盤分析點選） */
 let anaRes=null;function anaSum(){const box=$("mkt-sum");if(!box)return;if(!anaK){anaLoad();futLoad();return}if(!anaRes)return;const old=box.querySelector('[data-jump="mkt-ana"]');if(old)old.remove();
-  const a=document.createElement("a");a.href="#mkt-ana";a.dataset.jump="mkt-ana";a.className="ana-row";a.innerHTML=`<span>大盤分析</span><span class="v">點開看完整 ›</span><span class="pill ${anaRes[0]}">短線${anaRes[1]}</span><span class="ana-s"><b>${anaRes[2]}</b>${anaRes[3]}</span>`;box.prepend(a)}
+  const a=document.createElement("a");a.href="#mkt-ana";a.dataset.jump="mkt-ana";a.className="ana-row";a.innerHTML=`<span>大盤分析</span><span class="v">點開看完整 ›</span><span class="pill ${anaRes[0]}">短線${anaRes[1]}</span><span class="ana-s"><b>${anaRes[2]}</b>${anaRes[3]}</span>`;box.prepend(a);anaTabsPlace()}
+/* 3 個分頁按鈕放在止跌訊號下面（Luna 2026-12-16 M124） */
+function anaTabsPlace(){const box=$("mkt-sum");if(!box||!anaRes)return;let t=$("mkt-anat");if(!t){t=document.createElement("div");t.id="mkt-anat";t.className="ana-tabs ana-rt";t.innerHTML=["大盤分析","外資台積電","期貨結算"].map((x,i)=>`<button type="button" data-anat="${i}">${x}</button>`).join("")}
+  const r=box.querySelector('[data-jump="mkt-stop"]')||box.querySelector('[data-jump="mkt-ana"]');if(r)r.after(t)}
 function mktInit(){
   if(!MKT){$("mkt-cards").innerHTML='<p class="note">指標資料還沒載入。</p>';return}
   $("mkt-lead").textContent=upd(MKT.updated);
@@ -2412,7 +2415,7 @@ let stopData=null;const stopLab=n=>n>=5?["hot","止跌訊號明確"]:n>=3?["mid"
 function stopSum(){const box=$("mkt-sum"),d=stopData;if(!box||!d||!d.s)return;const old=box.querySelector('[data-jump="mkt-stop"]');if(old)old.remove();
   const n=d.s.filter(x=>x.ok).length,[t,lab]=stopLab(n),a=document.createElement("a");a.href="#mkt-stop";a.dataset.jump="mkt-stop";
   a.innerHTML=`<span>止跌訊號</span><span class="v">${n} / 6</span><span class="pill ${t}">${lab}</span>`;
-  const r=box.querySelector('[data-jump="mkt-retail"]');if(r)r.after(a);else box.append(a);mktShow()}
+  const r=box.querySelector('[data-jump="mkt-retail"]');if(r)r.after(a);else box.append(a);anaTabsPlace();mktShow()}
 function stopRender(d){const el=$("mkt-stop");if(!el||!d||!d.s)return;stopData=d;stopSum();const n=d.s.filter(x=>x.ok).length,[t,lab]=stopLab(n);
   el.innerHTML=`<h2>止跌訊號<i class="qm" data-term="止跌訊號" role="button" tabindex="0" aria-label="說明">?</i></h2>
     <div class="top"><span class="cnt">${n}<small style="font-size:16px;color:var(--muted)"> ／ 6 符合</small></span><span class="pill ${t}">${lab}</span><span class="asof">${d.d.replace(/-/g,"/")} 收盤後的資料</span></div>

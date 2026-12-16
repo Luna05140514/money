@@ -793,7 +793,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M137</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M139</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1957,7 +1957,7 @@ function futJump(nets,unit){const L=nets.length;if(L<3)return null;const d=nets[
   return {d,x,txt:`${unit}${what} ${futN(d)} 口，5 ${unit==="這週"?"週":"日"}平均每${unit==="這週"?"週":"天"} ${futN(avg)} 口 → ${x.toFixed(1)} 倍，${lv}`}}
 function futScore(j,nets){let s=0;if(j){const sg=Math.sign(j.d);s+=j.x>=2?2*sg:j.x>=1?sg:0}const L=nets.length;if(L>=6){const m=nets[L-1]-nets[L-6];if(Math.abs(m)>=3000)s+=Math.sign(m)}return s}
 function futVerdict(s,why){return s>=2?`<b class="up">結算前可能被拉高</b>（${why[0]}）`:s<=-2?`<b class="down">結算前可能被壓低</b>（${why[1]}）`:`<b>看起來正常</b>（多空單沒有明顯變化）`}
-function futShow(){const el=document.getElementById("mkt-fut");if(!el||!futD)return;const D=futD;let h=`<h2>台指期／美指期 結算日和多空單</h2>`;
+function futShow(){const el=document.getElementById("mkt-fut");if(!el||!futD)return;const D=futD;let h=`<h2>台指期 結算日和多空單</h2>`;
   const twA=D.tw&&D.tw.days?D.tw.days.filter(r=>r[1][0]+r[1][1]>0):[],tw=twA.length?twA:null; /* 期交所沒公布完的日子是 0，不算 */
   if(tw){const L=tw.at(-1),f=L[1],nets=tw.map(r=>r[1][2]),j=futJump(nets,"今天");const tp=L[4],tn=tp?tp[0]-tp[1]:null;
     let s=futScore(j,nets); /* 只看外資（Luna 2026-12-16 M127：投信、前十大拿掉） */
@@ -1967,8 +1967,8 @@ function futShow(){const el=document.getElementById("mkt-fut");if(!el||!futD)ret
     ${j?`<p class="fut-j">${j.txt}</p>`:""}
     <p class="fut-v">${futVerdict(s,["外資空單回補","外資空單增加"])}</p>
     <p class="fut-dt">期交所 ${L[0].slice(5).replace("-","/")} 收盤後資料，每天下午 3 點後更新</p></div>`}
-  const us=D.us;if(us&&(us.es||us.nq)){let s=0,rows="";[["es","標普 500"],["nq","那斯達克"]].forEach(([k,nm])=>{const a=us[k];if(!a||!a.length)return;const L=a.at(-1),nets=a.map(r=>r[1]-r[2]),j=futJump(nets,"這週");s+=futScore(j,nets);
-      rows+=`<div class="fut-u"><p class="fut-big"><b>${nm}</b>　避險基金 ${futNet(L[1]-L[2])}</p>${j?`<p class="fut-j">${j.txt}</p>`:""}<p class="fut-s">退休基金等法人 ${L[3]-L[4]<0?"淨空":"淨多"} ${futN(L[3]-L[4])} 口</p></div>`});
+  const us=null;/* 美指期拿掉（Luna 2026-12-16 M139） */if(us&&(us.es||us.nq)){let s=0,rows="";[["es","標普 500"],["nq","那斯達克"]].forEach(([k,nm])=>{const a=us[k];if(!a||!a.length)return;const L=a.at(-1),nets=a.map(r=>r[1]-r[2]),j=futJump(nets,"這週");s+=futScore(j,nets);
+      rows+=`<div class="fut-u"><p class="fut-big"><b>${nm}</b>　避險基金 ${futNet(L[1]-L[2])}</p>${j?`<p class="fut-j">${j.txt}</p>`:""}</div>`});
     const dt=(us.es||us.nq).at(-1)[0];
     h+=`<div class="fut-b"><h3>美指期</h3>
     <p class="fut-set">結算日 <b>${D.usSet?D.usSet.slice(5).replace("-","/")+"（"+futWd(D.usSet)+"）":"—"}</b> ${D.usSet?futLeft(D.usSet):""}</p>

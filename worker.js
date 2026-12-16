@@ -564,16 +564,6 @@ async function futTw() {
   }
   return null;
 }
-async function futUs() {
-  const names = { es: "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE", nq: "NASDAQ MINI - CHICAGO MERCANTILE EXCHANGE" };
-  const out = {};
-  await Promise.all(Object.entries(names).map(async ([k, n]) => {
-    const u = "https://publicreporting.cftc.gov/resource/gpe5-46if.json?$select=report_date_as_yyyy_mm_dd,open_interest_all,lev_money_positions_long,lev_money_positions_short,asset_mgr_positions_long,asset_mgr_positions_short&$where=" + encodeURIComponent(`market_and_exchange_names='${n}'`) + "&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=7";
-    const j = await (await get(u)).json();
-    out[k] = j.reverse().map(r => [r.report_date_as_yyyy_mm_dd.slice(0, 10), +r.lev_money_positions_long, +r.lev_money_positions_short, +r.asset_mgr_positions_long, +r.asset_mgr_positions_short, +r.open_interest_all]);
-  }));
-  return out;
-}
 async function futTsm() { // 外資每週買賣台積電（張），週一為一週的開始（Luna 2026-12-16）
   const st = twDay(200);
   const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=2330&start_date=${st}`)).json();
@@ -586,9 +576,9 @@ async function futTsm() { // 外資每週買賣台積電（張），週一為一
   return out; // [週一, 這週最後有資料的日子, 外資買賣超張數]
 }
 async function futPos() {
-  const [tw, us, tsm] = await Promise.all([futTw().catch(() => null), futUs().catch(() => null), futTsm().catch(() => null)]);
-  const o = { tw, us, tsm, twSet: nextSettle(false), usSet: nextSettle(true) };
-  if (!tw || !us || !tsm) o.__partial = 1;
+  const [tw, tsm] = await Promise.all([futTw().catch(() => null), futTsm().catch(() => null)]); /* 美指期拿掉（Luna 2026-12-16） */
+  const o = { tw, tsm, twSet: nextSettle(false) };
+  if (!tw || !tsm) o.__partial = 1;
   return o;
 }
 /* 全球股市站上 200 日線的比例（Luna 2026-12-16）：30 個國家／地區股市 ETF，Yahoo 1 年日線 */

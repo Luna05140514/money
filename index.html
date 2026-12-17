@@ -793,7 +793,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M143</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M144</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2006,9 +2006,12 @@ let brdBusy=false;async function brdLoad(){if(brdD||brdBusy||!ON_CF)return;brdBu
   </tbody></table>
   <p class="fut-j">白話說：全球股市跌到這麼低，台股接下來幾個月通常<b>沒有比較好</b>，常常還會再弱一陣子；不能當成馬上買進的訊號。</p>
   <p class="fut-dt">用 30 個國家／地區的股市 ETF（美元計價）算，跟彭博用的指數不完全一樣，數字會有差。<br>僅供參考，不是投資建議。</p>`;mktShow()}
+/* 1:30 後每分鐘重算；3 點後重抓正式日 K */setInterval(()=>{if(!anaK||typeof curPage!=="function"||curPage()!=="mkt")return;const tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10);if(hm<13*60+30)return;if(hm>=15*60+5&&anaK[anaK.length-1][0]<td&&!anaLoading){anaK=null;anaLoad();return}anaShow()},60000);
 async function anaLoad(){if(anaK||anaLoading||!ON_CF)return;anaLoading=true;try{const d=await api("/api/ixk?k=twii&v=1");if(d&&d.kline&&d.kline.length>80){anaK=d.kline;anaShow()}}catch(_){}anaLoading=false}
 function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLoad();return}
-  const K=anaK,n=K.length,C=K.map(r=>r[4]),H=K.map(r=>r[2]),L=K.map(r=>r[3]),V=K.map(r=>r[5]||0),c=C[n-1],f=v=>Math.round(v).toLocaleString("zh-TW"),dt=s=>(+s.slice(5,7))+"/"+(+s.slice(8,10));
+  /* 1:30 收盤後先用即時大盤價算（Luna 2026-12-17），3 點後換正式資料 */let K=anaK,anaLv=false;{const it=IDX&&IDX.items&&IDX.items.find(x=>x.key==="twii"),tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10),ps=it&&it.pts?it.pts.map(p=>p[1]).filter(v=>v>0):[];
+    if(ps.length&&it.date===td&&hm>=13*60+30&&anaK[anaK.length-1][0]<td){K=anaK.concat([[td,ps[0],Math.max(...ps),Math.min(...ps),ps[ps.length-1],0]]);anaLv=true}}
+  const n=K.length,C=K.map(r=>r[4]),H=K.map(r=>r[2]),L=K.map(r=>r[3]),V=K.map(r=>r[5]||0),c=C[n-1],f=v=>Math.round(v).toLocaleString("zh-TW"),dt=s=>(+s.slice(5,7))+"/"+(+s.slice(8,10));
   const ma=p=>C.slice(-p).reduce((a,b)=>a+b,0)/p,m20=ma(20),m60=ma(60),rows=[];
   // 1 趨勢
   const a20=c>m20,a60=c>m60;rows.push(["趨勢",`收盤 ${f(c)}，20 日線 ${f(m20)}、60 日線 ${f(m60)}`,a20&&a60?["站上 20、60 日線，多頭",1]:!a20&&!a60?["在 20、60 日線下面，空頭",-1]:a20?["站回 20 日線，60 日線還沒過",0]:["跌破 20 日線，還在 60 日線上",0],"st"]);
@@ -2026,7 +2029,7 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   rows.push(["日KD",D.txt,[D.s,D.tone],"st"]);rows.push(["週KD",W.txt,[W.s,W.tone],"st"]);
   // 量能
   const v20=V.slice(-21,-1).reduce((a,b)=>a+b,0)/20,vr=v20?V[n-1]/v20:null,upD=c>=C[n-2];
-  if(vr)rows.push(["成交量",`${(V[n-1]/1e8).toFixed(0)} 億，是近 20 天平均的 ${vr.toFixed(1)} 倍`,vr>=1.2?(upD?["價漲量增",1]:["價跌量增，賣壓大",-1]):vr<=0.8?(upD?["量縮上漲，力道弱",0]:["量縮下跌，賣壓減輕",0]):["量能普通",0],"st"]);
+  if(vr&&!anaLv)rows.push(["成交量",`${(V[n-1]/1e8).toFixed(0)} 億，是近 20 天平均的 ${vr.toFixed(1)} 倍`,vr>=1.2?(upD?["價漲量增",1]:["價跌量增，賣壓大",-1]):vr<=0.8?(upD?["量縮上漲，力道弱",0]:["量縮下跌，賣壓減輕",0]):["量能普通",0],"st"]);
   // 法人
   const I=MKT&&MKT.inst;if(I&&I.length){const t=x=>x[1]+x[2]+x[3],l=I[I.length-1],s5=I.slice(-5).reduce((a,x)=>a+t(x),0),sg=v=>(v>=0?"+":"")+v.toFixed(0);
     rows.push(["三大法人",`${dt(l[0])} 合計 ${sg(t(l))} 億（外資 ${sg(l[1])}），近 5 天 ${sg(s5)} 億`,s5>0?["近 5 天買超",1]:["近 5 天賣超",-1],"st"])}
@@ -2041,7 +2044,7 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
   anaRes=[sS>=3?"hot":sS<=-3?"cold":"mid",sTxt.replace("短線",""),`${sTxt}，${lTxt}。`,tip];anaSum();
   const pgH=id=>{const c=$(id);return c&&c.innerHTML.trim()?c.innerHTML.replace(/^\s*<h2>[^<]*<\/h2>/,""):`<p class="muted" style="font-size:18px">${futFail>=4?"資料暫時抓不到，等一下按「↻ 重新整理」。":"資料載入中…"}</p>`},TB=["大盤分析","外資台積電","期貨結算"];
-  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}><span class="asof">${K[n-1][0].replace(/-/g,"/")} 收盤後的加權指數，▲ 偏多　▼ 偏空　－ 中性</span>
+  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}><span class="asof">${anaLv?K[n-1][0].replace(/-/g,"/")+" 收盤即時價（盤中估算，下午 3 點後換正式資料，成交量先不算），":K[n-1][0].replace(/-/g,"/")+" 收盤後的加權指數，"}▲ 偏多　▼ 偏空　－ 中性</span>
     ${sec("st","短線：價格和籌碼")}${sec("lt","長線：位置高低")}
     <p class="what">僅供參考，不是投資建議。</p></div><div class="ana-pg"${anaTab===1?"":" hidden"}>${pgH("mkt-tsm")}</div><div class="ana-pg"${anaTab===2?"":" hidden"}>${pgH("mkt-fut")}</div>`;if(mktOpen==="mkt-ana")mktShow()}
 /* 大盤分析分 3 頁（Luna 2026-12-16 M122） */

@@ -793,7 +793,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M145</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M146</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2040,7 +2040,7 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   Z("vix","恐慌指數",v=>v>=30?["很恐慌，常是低點附近",1]:v<15?["很樂觀，要小心",-1]:v>=20?["有點緊張",0]:["平靜",0]);
   const sc=t=>rows.filter(r=>r[3]===t).reduce((a,r)=>a+r[2][1],0),sS=sc("st"),sL=sc("lt");
   /* 長線資料還沒載完（恐慌指數、本益比、景氣）先不下位置結論，免得閃一下「位置偏高、要小心」（Luna 2026-12-17） */const ltN=["景氣燈號","本益比","恐慌指數"].filter(k=>rows.some(r=>r[0]===k)).length;const sTxt=sS>=3?"短線偏多":sS<=-3?"短線偏弱":"短線在整理",lTxt=ltN<3?"位置計算中":sL>=1?"位置偏低、有撐":sL<=-1?"位置偏高、要小心":"位置適中";
-  const tip=bt>0?"已經打底確認，可以照計畫分批加碼。":bt===0&&base?`有打底跡象，等站回 20 日線＋日KD 低檔金叉兩個都出現再確認${retest?`；跌破 ${f(retest)} 可能再測前低 ${f(L[li])}`:""}。`:top?"有做頭跡象，先不要追高。":sS<=-3?"還在往下，先不急著加碼，等止跌訊號。":sS>=3?"趨勢向上，續抱就好，不用追高。":"方向還不明，照原本的計畫就好。";
+  const tip=bt>0?"已經打底確認，可以照計畫分批加碼。":bt===0&&base?`有打底跡象，等站回 20 日線＋日KD 低檔金叉兩個都出現再確認${retest?`；跌破 ${f(retest)} 可能再測前低 ${f(L[li])}`:""}。`:top?"有做頭跡象，先不要追高。":sS<=-3?"還在往下，先不急著加碼，等止跌訊號。":sS>=3?"趨勢向上，續抱就好，不用追高。":(!a20&&!a60?`${upD?"反彈中":"還在往下"}，站上 ${f(m20)}（20 日線）才算轉強。`:!a20?`跌破 20 日線，站回 ${f(m20)} 才算轉強；跌破 ${f(m60)}（60 日線）要小心。`:!a60?`站上 20 日線，過 ${f(m60)}（60 日線）才算轉強；跌破 ${f(m20)} 要小心。`:`${upD?"在 20 日線上":"回檔中"}，跌破 ${f(m20)}（20 日線）要小心。`);
   const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
   anaRes=[sS>=3?"hot":sS<=-3?"cold":"mid",sTxt.replace("短線",""),`${sTxt}，${lTxt}。`,tip];anaSum();
   const pgH=id=>{const c=$(id);return c&&c.innerHTML.trim()?c.innerHTML.replace(/^\s*<h2>[^<]*<\/h2>/,""):`<p class="muted" style="font-size:18px">${futFail>=4?"資料暫時抓不到，等一下按「↻ 重新整理」。":"資料載入中…"}</p>`},TB=["大盤分析","外資台積電","期貨結算"];

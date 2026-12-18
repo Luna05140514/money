@@ -286,6 +286,7 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .mcard .what{margin:8px 0 0;font-size:14px}
 .mgex{font-size:19px;margin:6px 0 2px}.mgex b{font-size:22px}.mgex small{font-size:14px;color:var(--muted);margin-left:4px}.mgc h2{font-size:20px}.mgc .asof{font-size:15px;color:var(--muted);margin:2px 0 6px}.mg-row{padding:10px 0;border-top:1px solid var(--line)}.mg-k{font-size:18px;font-weight:700}.mg-k small{font-size:14px;font-weight:400;color:var(--muted)}.mg-v{display:flex;gap:16px;font-size:18px;margin:4px 0;font-family:var(--num)}.mg-v b{font-size:22px}.mg-v .down{color:var(--down)}.mg-v .up{color:var(--up)}.mgc .what{font-size:15px;color:var(--muted);margin:10px 0 0}.mgc .pill{display:inline-block;font-size:16px;font-weight:700;padding:3px 12px}.mkt-sum .ana-s{grid-column:1/-1;font-size:20px;line-height:1.6;background:var(--gold-soft);border-radius:12px;padding:12px 14px;margin-top:2px}.mkt-sum .ana-s b{display:block;font-size:23px;margin-bottom:2px}.mkt-sum .ana-row>span:first-child{font-size:20px;font-weight:800}.mkt-sum .ana-row .v{font-size:15px;color:var(--muted)}.mkt-sum .ana-row .pill{font-size:16px}
 #mkt-fut h2,#mkt-tsm h2{margin:0;font-size:19px}
+.ana-dh{font-size:22px!important;margin-top:26px!important}.ana-dp h3{font-size:19px}.ana-dl{margin:4px 0 0;padding-left:22px}.ana-dt{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:17px;line-height:1.5}.ana-dt th{background:var(--gold-soft);font-size:16px;padding:6px 4px;text-align:left}.ana-dt td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top;white-space:normal}.ana-dt td:first-child{white-space:nowrap}.ana-dl li{font-size:18px;line-height:1.7;margin:4px 0}
 .ana-tabs{display:flex;gap:6px;margin:10px 0 8px}.ana-rt{margin:4px 0 10px}.ana-tabs button{flex:1;font:inherit;font-size:16px;font-weight:700;padding:9px 4px;border-radius:10px;border:1.5px solid var(--gold,#c9a23a);background:none;color:inherit}.ana-tabs button[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
 .tsm-l{font-size:19px;line-height:1.7;margin:4px 0 10px;padding-left:22px}
 .tsm-t{font-size:16px;margin-top:10px}
@@ -793,7 +794,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M161</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M164</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2009,6 +2010,61 @@ let brdBusy=false;async function brdLoad(){if(brdD||brdBusy||!ON_CF)return;brdBu
   <p class="fut-dt">用 30 個國家／地區的股市 ETF（美元計價）算，跟彭博用的指數不完全一樣，數字會有差。<br>僅供參考，不是投資建議。</p>`;mktShow()}
 /* 1:30 後每分鐘重算；3 點後重抓正式日 K */setInterval(()=>{if(!anaK||typeof curPage!=="function"||curPage()!=="mkt")return;const tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10);if(hm<13*60+30)return;if(hm>=15*60+5&&anaK[anaK.length-1][0]<td&&!anaLoading){anaK=null;anaLoad();return}anaShow()},60000);
 async function anaLoad(){if(anaK||anaLoading||!ON_CF)return;anaLoading=true;try{const d=await api("/api/ixk?k=twii&v=1");if(d&&d.kline&&d.kline.length>80){anaK=d.kline;anaShow()}}catch(_){}anaLoading=false}
+/* 今日盤勢（Luna 2026-12-18，照 Gemini 那種詳細分析）：用加權日K自動寫 K 線型態、量價、均線、布林、支撐壓力、後續劇本 */
+function anaDay(K,lv,ctx){const n=K.length;if(n<70)return "<p>資料不夠。</p>";const O=K.map(r=>r[1]),H=K.map(r=>r[2]),L=K.map(r=>r[3]),C=K.map(r=>r[4]),V=K.map(r=>r[5]||0),f=v=>Math.round(v).toLocaleString("zh-TW"),dt=s=>(+s.slice(5,7))+"/"+(+s.slice(8,10)),pc=v=>(v>=0?"+":"")+v.toFixed(1)+"%";
+  const t=n-1,c=C[t],o=O[t]>0?O[t]:C[t-1],h=H[t],l=L[t],p=C[t-1],ch=c-p,ma=(q,e=t)=>C.slice(e-q+1,e+1).reduce((a,b)=>a+b,0)/q,m5=ma(5),m10=ma(10),m20=ma(20),m60=ma(60),sd=Math.sqrt(C.slice(t-19,t+1).reduce((a,v)=>a+(v-m20)**2,0)/20),bu=m20+2*sd,bl=m20-2*sd;
+  let P=[];const Q={},sec=(hd,arr)=>{Q[hd]=`<h3>${hd}</h3><ul class="ana-dl">${arr.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`};
+  // K 線型態
+  const gap=o-p,body=Math.abs(c-o),us=h-Math.max(o,c),ls=Math.min(o,c)-l,rg=h-l||1,k1=[];
+  k1.push(`昨天收 ${f(p)}，今天${Math.abs(gap)/p>=0.005?(gap>0?`跳空開高 ${f(gap)} 點`:`跳空開低 ${f(-gap)} 點`):"開平盤附近"}，開 ${f(o)}，最高 ${f(h)}、最低 ${f(l)}，收 ${f(c)}，${ch>=0?"漲":"跌"} ${f(Math.abs(ch))} 點（${pc(ch/p*100)}）。`);
+  if(c>p&&c<o)k1.push(`收盤比昨天高、但比開盤低，是「收漲卻是黑K」的假陰線：開高後一路有人賣，通常是短線獲利和套牢的人趁高賣。`);
+  else if(c<p&&c>o)k1.push(`收盤比昨天低、但比開盤高，是假陽線：開低後有買盤拉上來，但還是沒漲回昨天。`);
+  else if(body/rg<0.15)k1.push(`開盤和收盤差不多（十字線），多空在拉鋸，方向還不明。`);
+  else k1.push(c>o?`紅K${body/p>=0.015?"，實體很長，買盤強":""}。`:`黑K${body/p>=0.015?"，實體很長，賣壓重":""}。`);
+  if(us>=Math.max(body*0.5,rg*0.2)&&us/p>=0.006)k1.push(`上影線 ${f(us)} 點：衝到 ${f(h)} 後被賣下來，上面賣壓重。`);
+  if(ls>=Math.max(body*0.5,rg*0.2)&&ls/p>=0.006)k1.push(`下影線 ${f(ls)} 點：跌到 ${f(l)} 後有人接，低檔有買盤。`);
+  if(h>=m20&&c<m20)k1.push(`盤中有碰到 20 日線 ${f(m20)}，但收盤沒站上，挑戰 20 日線失敗。`);
+  else if(c>m20&&p<=ma(20,t-1))k1.push(`收盤站回 20 日線 ${f(m20)} 上面。`);
+  else if(c<m20&&p>=ma(20,t-1))k1.push(`收盤跌破 20 日線 ${f(m20)}。`);
+  sec("K 線型態",k1);
+  // 量價
+  if(!lv&&V[t]>0){const v5=V.slice(t-5,t).reduce((a,b)=>a+b,0)/5,v20=V.slice(t-20,t).reduce((a,b)=>a+b,0)/20,r5=V[t]/v5,r20=V[t]/v20,big=r20>=1.25||r5>=1.4,sm=r20<=0.75,k2=[];
+    k2.push(`成交 ${(V[t]/1e8).toLocaleString("zh-TW",{maximumFractionDigits:0})} 億，是近 5 天平均的 ${r5.toFixed(1)} 倍、近 20 天平均的 ${r20.toFixed(1)} 倍${big?"，爆量":sm?"，量縮":""}。`);
+    if(big&&c<o&&c<m20)k2.push(`在 20 日線下面反彈遇到壓力時爆量收黑，是警訊；接下來 1～3 天如果量縮、守住 ${f(l)}，比較像換手，跌破就是套牢量。`);
+    else if(big&&c<o)k2.push(`爆量收黑，高檔有人在賣，要注意。`);
+    else if(big&&c>=o)k2.push(`爆量收紅，買盤積極${c>m20?"，站上 20 日線比較可信":""}。`);
+    else if(sm&&c<p)k2.push(`量縮下跌，賣壓不大。`);
+    else if(sm&&c>p)k2.push(`量縮上漲，追價的人不多，力道偏弱。`);
+    else k2.push(c>=p?`價漲、量普通。`:`價跌、量普通。`);
+    sec("成交量",k2)}
+  // 均線和布林
+  const dir=q=>ma(q)>ma(q,t-5)?"往上":"往下",ab=(v,nm)=>`${nm} ${f(v)}（${dir({"5 日線":5,"10 日線":10,"20 日線":20,"60 日線":60}[nm])}）${c>v?"在上面":"在下面"}`;
+  const k3=[`收盤 ${f(c)}：${ab(m5,"5 日線")}、${ab(m10,"10 日線")}、${ab(m20,"20 日線")}、${ab(m60,"60 日線")}。`];
+  const nAb=[m5,m10,m20,m60].filter(v=>c>v).length;k3.push(nAb===4?"站上所有均線，多頭排列。":nAb===0?"在所有均線下面，空頭。":c>m10&&c<m20?"站回 5、10 日線，短線止跌反彈，但 20 日線還沒過。":c<m10&&c>m20?"跌破短均線，回檔中。":`站上 ${nAb} 條均線。`);
+  k3.push(`布林通道：上軌 ${f(bu)}、中線 ${f(m20)}、下軌 ${f(bl)}，${c>=bu?"碰到上軌，短線偏熱":c<=bl?"跌破下軌，短線超跌":c>m20?"在中線和上軌之間":"在中線和下軌之間"}。`);
+  // 波段
+  let hi=t-59,lo=t-59;for(let i=t-59;i<=t;i++){if(H[i]>H[hi])hi=i;if(L[i]<L[lo])lo=i}
+  k3.push(`近 3 個月最高 ${f(H[hi])}（${dt(K[hi][0])}）、最低 ${f(L[lo])}（${dt(K[lo][0])}）；現在離高點 ${pc((c/H[hi]-1)*100)}，離低點 ${pc((c/L[lo]-1)*100)}。`);
+  if(hi<lo&&lo<t)k3.push(`高點在前、低點在後，大方向還是往下，目前是${c>m20?"跌深後的反彈，已站上 20 日線":"跌深反彈"}。`);else if(lo<hi)k3.push(`低點在前、高點在後，大方向往上。`);
+  sec("均線和趨勢",k3);
+  // 支撐壓力
+  const lv2=[[h,"今天高點"],[l,"今天低點"],[m5,"5 日線"],[m10,"10 日線"],[m20,"20 日線"],[m60,"60 日線"],[bu,"布林上軌"],[bl,"布林下軌"],[H[hi],"3 個月高點"],[L[lo],"3 個月低點"]];
+  const up=lv2.filter(x=>x[0]>c*1.001).sort((a,b)=>a[0]-b[0]).filter((x,i,a)=>!i||x[0]-a[i-1][0]>c*0.003).slice(0,3),dn=lv2.filter(x=>x[0]<c*0.999).sort((a,b)=>b[0]-a[0]).filter((x,i,a)=>!i||a[i-1][0]-x[0]>c*0.003).slice(0,3),j=a=>a.map(x=>`${f(x[0])}（${x[1]}）`).join("、");
+  sec("支撐和壓力",[up.length?`上面壓力：${j(up)}。`:"上面沒有明顯壓力。",dn.length?`下面支撐：${j(dn)}。`:"下面沒有明顯支撐。"]);
+  // 後續劇本
+  const s1=dn[0],s2=dn[1],r1=up[0],r2=up[1];
+  sec("接下來看什麼",[r1?`偏多：守住 ${s1?f(s1[0]):f(l)}，再收盤站上 ${f(r1[0])}（${r1[1]}）${r2?`，就有機會往 ${f(r2[0])}（${r2[1]}）`:""}。`:null,s1?`偏空：收盤跌破 ${f(s1[0])}（${s1[1]}）${s2?`，可能再回測 ${f(s2[0])}（${s2[1]}）`:""}。`:null]);
+  /* 重新排（Luna 2026-12-18「看怎樣比較好」）：總整理 → 支撐壓力 → 接下來看什麼 → K 線 → 成交量 → 均線 */P=["支撐和壓力","接下來看什麼","K 線型態","成交量","均線和趨勢"].map(k=>Q[k]).filter(Boolean);
+  /* 總表（Luna 2026-12-18 Gemini 表格）：短線／中線波段／長線配置 */
+  {const X=ctx||{},kd=X.wkd,dk=X.dkd,rw=X.rows||[],wn=kd?kd.length-1:-1;let wS="週KD 資料不足",wUp=false;
+    if(wn>3){const [k1,d1]=kd[wn];let gx=-1;for(let i=wn;i>wn-3&&i>0;i--){if(kd[i-1][0]<=kd[i-1][1]&&kd[i][0]>kd[i][1]){gx=i;break}}wUp=k1>d1;wS=gx>=0?(Math.min(kd[gx][0],kd[gx-1][0])<=30?"週KD 低檔金叉":"週KD 金叉"):wUp?"週KD 向上":"週KD 向下";wS+=`（K ${Math.round(k1)}）`}
+    const dUp=dk&&dk.length?dk[dk.length-1][0]>dk[dk.length-1][1]:false,lo3=L[lo];
+    const s1=dn[0],r1=up[0],r2=up[1],gl=rw.find(r=>r[0]==="景氣燈號"),pe=rw.find(r=>r[0]==="本益比"),sL=rw.filter(r=>r[3]==="lt").reduce((a,r)=>a+r[2][1],0);
+    const R3=[["短線",`壓：${r1?`${r1[1]} ${f(r1[0])}`:"—"}${r2?` ／ ${r2[1]} ${f(r2[0])}`:""}<br>撐：${s1?`${s1[1]} ${f(s1[0])}`:"—"}${dn[1]?` ／ ${dn[1][1]} ${f(dn[1][0])}`:""}`,c<m20?`不追高；守住 ${s1?f(s1[0]):f(l)} 偏多換手，跌破要防轉弱`:`在 20 日線上，守住 ${s1?f(s1[0]):f(l)} 續抱，跌破要小心`],
+      ["中線波段",`${wS}；${c>lo3?`回測不破 ${f(lo3)}（3 個月低點）`:`剛破 3 個月低點 ${f(lo3)}`}`,wUp&&dUp&&c>m20?"日、週 KD 都向上又站上 20 日線，波段轉強，可以分批":wUp&&dUp?"日、週 KD 都向上，等站上 20 日線再確認":"還沒打底完成，等日、週 KD 一起向上再加碼"],
+      ["長線配置",`${gl?"景氣燈號 "+gl[1].split("，")[0]+"（"+gl[2][0]+"）":"景氣燈號載入中"}${pe?`、本益比 ${pe[1].split("，")[0]}（${pe[2][0]}）`:""}`,sL>=1?"位置偏低，可以分批加碼":sL<=-1?"位置偏高，保留現金，不追高":"逢急跌分批撿，保留現金防二次探底"]];
+    P.unshift(`<h3>總整理</h3><table class="ana-dt"><tr><th>週期</th><th>觀察點位／訊號</th><th>操作重點</th></tr>${R3.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`)}
+  return `<span class="asof">${K[t][0].replace(/-/g,"/")}${lv?" 收盤即時價（盤中估算，成交量下午 3 點後才有）":" 收盤後"}的加權指數，用日K自動整理</span><div class="ana-dp">${P.join("")}</div>`}
 function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLoad();return}
   /* 1:30 收盤後先用即時大盤價算（Luna 2026-12-17），3 點後換正式資料 */let K=anaK,anaLv=false;{const it=IDX&&IDX.items&&IDX.items.find(x=>x.key==="twii"),tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10),ps=it&&it.pts?it.pts.map(p=>p[1]).filter(v=>v>0):[];
     if(ps.length&&it.date===td&&hm>=13*60+30&&anaK[anaK.length-1][0]<td){K=anaK.concat([[td,ps[0],Math.max(...ps),Math.min(...ps),ps[ps.length-1],0]]);anaLv=true}}
@@ -2042,12 +2098,12 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   const sc=t=>rows.filter(r=>r[3]===t).reduce((a,r)=>a+r[2][1],0),sS=sc("st"),sL=sc("lt");
   /* 長線資料還沒載完（恐慌指數、本益比、景氣）先不下位置結論，免得閃一下「位置偏高、要小心」（Luna 2026-12-17） */const ltN=["景氣燈號","本益比","恐慌指數"].filter(k=>rows.some(r=>r[0]===k)).length;const sTxt=sS>=3?"短線偏多":sS<=-3?"短線偏弱":"短線在整理",lTxt=ltN<3?"位置計算中":sL>=1?"位置偏低、有撐":sL<=-1?"位置偏高、要小心":"位置適中";
   const tip=bt>0?"已經打底確認，可以照計畫分批加碼。":bt===0&&base?`有打底跡象，等站回 20 日線＋日KD 低檔金叉兩個都出現再確認${retest?`；跌破 ${f(retest)} 可能再測前低 ${f(L[li])}`:""}。`:top?"有做頭跡象，先不要追高。":sS<=-3?"還在往下，先不急著加碼，等止跌訊號。":sS>=3?"趨勢向上，續抱就好，不用追高。":(!a20&&!a60?`${upD?"反彈中":"還在往下"}，站上 ${f(m20)}（20 日線）才算轉強。`:!a20?`跌破 20 日線，站回 ${f(m20)} 才算轉強；跌破 ${f(m60)}（60 日線）要小心。`:!a60?`站上 20 日線，過 ${f(m60)}（60 日線）才算轉強；跌破 ${f(m20)} 要小心。`:`${upD?"在 20 日線上":"回檔中"}，跌破 ${f(m20)}（20 日線）要小心。`);
-  const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
+  const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t&&r[0]!=="趨勢"&&r[0]!=="成交量" /* 上面今日盤勢已經有（Luna 2026-12-18 重新整理） */).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
   anaRes=[sS>=3?"hot":sS<=-3?"cold":"mid",sTxt.replace("短線",""),`${sTxt}，${lTxt}。`,tip];anaSum();
   const pgH=id=>{const c=$(id);return c&&c.innerHTML.trim()?c.innerHTML.replace(/^\s*<h2>[^<]*<\/h2>/,""):`<p class="muted" style="font-size:18px">${futFail>=4?"資料暫時抓不到，等一下按「↻ 重新整理」。":"資料載入中…"}</p>`},TB=["大盤分析","外資台積電","期貨結算"];
-  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}><span class="asof">${anaLv?K[n-1][0].replace(/-/g,"/")+" 收盤即時價（盤中估算，下午 3 點後換正式資料，成交量先不算），":K[n-1][0].replace(/-/g,"/")+" 收盤後的加權指數，"}▲ 偏多　▼ 偏空　－ 中性</span>
-    ${sec("st","短線：價格和籌碼")}${sec("lt","長線：位置高低")}
-    <p class="what">僅供參考，不是投資建議。</p></div><div class="ana-pg"${anaTab===1?"":" hidden"}>${pgH("mkt-tsm")}</div><div class="ana-pg"${anaTab===2?"":" hidden"}>${pgH("mkt-fut")}</div>`;if(mktOpen==="mkt-ana")mktShow()}
+  el.innerHTML=`<h2>大盤分析</h2><div class="ana-tabs" role="tablist">${TB.map((t,i)=>`<button role="tab" data-anat="${i}" aria-selected="${i===anaTab}">${t}</button>`).join("")}</div><div class="ana-pg"${anaTab===0?"":" hidden"}>${(()=>{try{return anaDay(K,anaLv,{dkd,wkd,rows})}catch(_){return ""}})()}
+    <h3 class="ana-dh">其他指標</h3><span class="asof">▲ 偏多　▼ 偏空　－ 中性</span>${sec("st","短線：價格和籌碼")}${sec("lt","長線：位置高低")}
+    <p class="what">價格、均線和 K 線只看日K，沒有看新聞。僅供參考，不是投資建議。</p></div><div class="ana-pg"${anaTab===1?"":" hidden"}>${pgH("mkt-tsm")}</div><div class="ana-pg"${anaTab===2?"":" hidden"}>${pgH("mkt-fut")}</div>`;if(mktOpen==="mkt-ana")mktShow()}
 /* 大盤分析分 3 頁（Luna 2026-12-16 M122） */
 let anaTab=0;document.addEventListener("click",e=>{const b=e.target.closest("[data-anat]");if(!b)return;anaTab=+b.dataset.anat;const box=b.closest(".mk-clone")||b.closest("#mkt-ana");if(!box){if(!futD){futFail=0;futLoad()}if(anaK){mktOpen="mkt-ana";anaShow()}return}box.querySelectorAll("[data-anat]").forEach(x=>x.setAttribute("aria-selected",x===b));box.querySelectorAll(".ana-pg").forEach((p,i)=>p.hidden=i!==anaTab);const mb=b.closest(".mk-box");if(mb)mb.scrollTop=0});
 /* 總表第一列「大盤分析」，點了跳出全方位分析（Luna：放高低指標內，大盤分析點選） */

@@ -286,7 +286,7 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .mcard .what{margin:8px 0 0;font-size:14px}
 .mgex{font-size:19px;margin:6px 0 2px}.mgex b{font-size:22px}.mgex small{font-size:14px;color:var(--muted);margin-left:4px}.mgc h2{font-size:20px}.mgc .asof{font-size:15px;color:var(--muted);margin:2px 0 6px}.mg-row{padding:10px 0;border-top:1px solid var(--line)}.mg-k{font-size:18px;font-weight:700}.mg-k small{font-size:14px;font-weight:400;color:var(--muted)}.mg-v{display:flex;gap:16px;font-size:18px;margin:4px 0;font-family:var(--num)}.mg-v b{font-size:22px}.mg-v .down{color:var(--down)}.mg-v .up{color:var(--up)}.mgc .what{font-size:15px;color:var(--muted);margin:10px 0 0}.mgc .pill{display:inline-block;font-size:16px;font-weight:700;padding:3px 12px}.mkt-sum .ana-s{grid-column:1/-1;font-size:20px;line-height:1.6;background:var(--gold-soft);border-radius:12px;padding:12px 14px;margin-top:2px}.mkt-sum .ana-s b{display:block;font-size:23px;margin-bottom:2px}.mkt-sum .ana-row>span:first-child{font-size:20px;font-weight:800}.mkt-sum .ana-row .v{font-size:15px;color:var(--muted)}.mkt-sum .ana-row .pill{font-size:16px}
 #mkt-fut h2,#mkt-tsm h2{margin:0;font-size:19px}
-.ana-dh{font-size:22px!important;margin-top:26px!important}.ana-dp h3{font-size:19px}.ana-dl{margin:4px 0 0;padding-left:22px}.ana-dt{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:17px;line-height:1.5}.ana-dt th{background:var(--gold-soft);font-size:16px;padding:6px 4px;text-align:left}.ana-dt td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top;white-space:normal}.ana-dt td:first-child{white-space:nowrap}.ana-dl li{font-size:18px;line-height:1.7;margin:4px 0}
+.ana-dh{font-size:22px!important;margin-top:26px!important}.ana-dp h3{font-size:19px}.ana-upd{font-size:16px;line-height:1.6;background:var(--gold-soft);border-radius:10px;padding:8px 12px;margin:6px 0 4px}.ana-dl{margin:4px 0 0;padding-left:22px}.ana-dt{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:17px;line-height:1.5}.ana-dt th{background:var(--gold-soft);font-size:16px;padding:6px 4px;text-align:left}.ana-dt td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top;white-space:normal}.ana-dt td:first-child{white-space:nowrap}.ana-dl li{font-size:18px;line-height:1.7;margin:4px 0}
 .ana-tabs{display:flex;gap:6px;margin:10px 0 8px}.ana-rt{margin:4px 0 10px}.ana-tabs button{flex:1;font:inherit;font-size:16px;font-weight:700;padding:9px 4px;border-radius:10px;border:1.5px solid var(--gold,#c9a23a);background:none;color:inherit}.ana-tabs button[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);font-weight:700}
 .tsm-l{font-size:19px;line-height:1.7;margin:4px 0 10px;padding-left:22px}
 .tsm-t{font-size:16px;margin-top:10px}
@@ -794,7 +794,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M164</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M168</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2008,7 +2008,7 @@ let brdBusy=false;async function brdLoad(){if(brdD||brdBusy||!ON_CF)return;brdBu
   </tbody></table>
   <p class="fut-j">白話說：全球股市跌到這麼低，台股接下來幾個月通常<b>沒有比較好</b>，常常還會再弱一陣子；不能當成馬上買進的訊號。</p>
   <p class="fut-dt">用 30 個國家／地區的股市 ETF（美元計價）算，跟彭博用的指數不完全一樣，數字會有差。<br>僅供參考，不是投資建議。</p>`;mktShow()}
-/* 1:30 後每分鐘重算；3 點後重抓正式日 K */setInterval(()=>{if(!anaK||typeof curPage!=="function"||curPage()!=="mkt")return;const tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10);if(hm<13*60+30)return;if(hm>=15*60+5&&anaK[anaK.length-1][0]<td&&!anaLoading){anaK=null;anaLoad();return}anaShow()},60000);
+/* 1:30 後每分鐘重算；3 點後重抓正式日 K */setInterval(()=>{if(!anaK||typeof curPage!=="function"||curPage()!=="mkt")return;const tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10);if(hm<13*60+20)return;if(hm>=15*60+5&&anaK[anaK.length-1][0]<td&&!anaLoading){anaK=null;anaLoad();return}anaShow()},60000);
 async function anaLoad(){if(anaK||anaLoading||!ON_CF)return;anaLoading=true;try{const d=await api("/api/ixk?k=twii&v=1");if(d&&d.kline&&d.kline.length>80){anaK=d.kline;anaShow()}}catch(_){}anaLoading=false}
 /* 今日盤勢（Luna 2026-12-18，照 Gemini 那種詳細分析）：用加權日K自動寫 K 線型態、量價、均線、布林、支撐壓力、後續劇本 */
 function anaDay(K,lv,ctx){const n=K.length;if(n<70)return "<p>資料不夠。</p>";const O=K.map(r=>r[1]),H=K.map(r=>r[2]),L=K.map(r=>r[3]),C=K.map(r=>r[4]),V=K.map(r=>r[5]||0),f=v=>Math.round(v).toLocaleString("zh-TW"),dt=s=>(+s.slice(5,7))+"/"+(+s.slice(8,10)),pc=v=>(v>=0?"+":"")+v.toFixed(1)+"%";
@@ -2064,10 +2064,11 @@ function anaDay(K,lv,ctx){const n=K.length;if(n<70)return "<p>資料不夠。</p
       ["中線波段",`${wS}；${c>lo3?`回測不破 ${f(lo3)}（3 個月低點）`:`剛破 3 個月低點 ${f(lo3)}`}`,wUp&&dUp&&c>m20?"日、週 KD 都向上又站上 20 日線，波段轉強，可以分批":wUp&&dUp?"日、週 KD 都向上，等站上 20 日線再確認":"還沒打底完成，等日、週 KD 一起向上再加碼"],
       ["長線配置",`${gl?"景氣燈號 "+gl[1].split("，")[0]+"（"+gl[2][0]+"）":"景氣燈號載入中"}${pe?`、本益比 ${pe[1].split("，")[0]}（${pe[2][0]}）`:""}`,sL>=1?"位置偏低，可以分批加碼":sL<=-1?"位置偏高，保留現金，不追高":"逢急跌分批撿，保留現金防二次探底"]];
     P.unshift(`<h3>總整理</h3><table class="ana-dt"><tr><th>週期</th><th>觀察點位／訊號</th><th>操作重點</th></tr>${R3.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`)}
-  return `<span class="asof">${K[t][0].replace(/-/g,"/")}${lv?" 收盤即時價（盤中估算，成交量下午 3 點後才有）":" 收盤後"}的加權指數，用日K自動整理</span><div class="ana-dp">${P.join("")}</div>`}
+  /* 更新時間提醒（Luna 2026-12-18） */const tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10),wd=tw.getUTCDay()%6!==0,old=K[t][0]<td&&wd&&hm<13*60+20;
+  return `<p class="ana-upd">🕒 <b>${dt(K[t][0])} ${old?"收盤（今天 13:20 更新）":lv?(hm<13*60+30?"13:20 即時估算（收盤前參考，15:05 換正式）":"13:30 收盤價（15:05 補成交量、換正式）"):"收盤正式資料"}</b></p><div class="ana-dp">${P.join("")}</div>`}
 function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLoad();return}
   /* 1:30 收盤後先用即時大盤價算（Luna 2026-12-17），3 點後換正式資料 */let K=anaK,anaLv=false;{const it=IDX&&IDX.items&&IDX.items.find(x=>x.key==="twii"),tw=new Date(Date.now()+8*36e5),hm=tw.getUTCHours()*60+tw.getUTCMinutes(),td=tw.toISOString().slice(0,10),ps=it&&it.pts?it.pts.map(p=>p[1]).filter(v=>v>0):[];
-    if(ps.length&&it.date===td&&hm>=13*60+30&&anaK[anaK.length-1][0]<td){K=anaK.concat([[td,ps[0],Math.max(...ps),Math.min(...ps),ps[ps.length-1],0]]);anaLv=true}}
+    if(ps.length&&it.date===td&&hm>=13*60+20&&anaK[anaK.length-1][0]<td){K=anaK.concat([[td,ps[0],Math.max(...ps),Math.min(...ps),ps[ps.length-1],0]]);anaLv=true}}
   const n=K.length,C=K.map(r=>r[4]),H=K.map(r=>r[2]),L=K.map(r=>r[3]),V=K.map(r=>r[5]||0),c=C[n-1],f=v=>Math.round(v).toLocaleString("zh-TW"),dt=s=>(+s.slice(5,7))+"/"+(+s.slice(8,10));
   const ma=p=>C.slice(-p).reduce((a,b)=>a+b,0)/p,m20=ma(20),m60=ma(60),rows=[];
   // 1 趨勢

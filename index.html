@@ -311,6 +311,8 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .zone-wrap .mk::after{content:"";display:block;width:3px;height:24px;background:var(--ink);border:1px solid var(--surface);margin:0 auto}
 .mcard .chart{margin-top:10px}
 .mcard .pctl{font-size:13px;color:var(--muted);margin-top:4px}
+.vhi{grid-column:1/-1;font-size:17px;color:var(--muted);line-height:1.5}
+.vhc{display:block;font-size:17px}
 .igrid,.navgrid.igrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .flowk{display:block;font-family:var(--body);font-size:14px;color:var(--muted);font-weight:500}
 @media (max-width:560px){.igrid .v{font-size:15px}}
@@ -794,7 +796,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M168</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M171</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1834,7 +1836,7 @@ async function dcaCalc(){
 
 /* 大盤高低指標：MKT 由 data/market_indicators.py 每日嵌入
    每項指標用區間（zones）判斷目前偏高或偏低：[上限, 名稱, 色調, 區間條顏色]，最後一段上限為 Infinity */
-const NOW_ONLY=["keep","margin","marginEx","pe","vix","usvix","inst","retail"];  // 這幾項只顯示當下數字，不畫走勢圖
+const NOW_ONLY=["keep","margin","marginEx","pe","inst","retail"]; /* 恐慌指數改畫半年曲線（Luna 2026-12-20） */  // 這幾項只顯示當下數字，不畫走勢圖
 const ZC={cold:"var(--z-cold)",mid:"var(--z-mid)",hot:"var(--z-hot)"};
 const MKT_DEF=[
   {key:"ndc",short:"景氣燈號",name:"國發會景氣對策信號",unit:"分",min:9,max:45,
@@ -1860,7 +1862,7 @@ const MKT_DEF=[
     zones:[[140,"偏低 恐慌","cold"],[170,"適中","mid"],[Infinity,"偏高 過熱","hot"]],
     what:"和上面的融資維持率一樣用買進成本算，但把 ETF 的融資扣掉，只看個股（融資最多的 150 檔）。",
     asof:d=>`${d.replace(/-/g,"/")} 收盤，${MKT.mgTw?"上櫃資料這次沒抓到，先只算上市，":""}晚上 9 點多公布當天的融資`},
-  {key:"vix",short:"恐慌指數",name:"台股恐慌指數（臺指 VIX）",unit:"",min:10,max:50,
+  {key:"vix",short:"台灣恐慌指數",name:"台灣恐慌指數（臺指 VIX）",unit:"",min:10,max:50,
     zones:[[20,"平靜","mid"],[30,"緊張","hot"],[Infinity,"恐慌","hot"]],
     what:"由台指選擇權價格算出市場預期的波動程度。數字越高代表投資人越恐慌，大跌時常衝高，有時反而是低點。",
     asof:d=>`${d.replace(/-/g,"/")} 收盤，期交所公布`},
@@ -1887,9 +1889,10 @@ function instBlock(s){
 }
 
 /* 小走勢圖：pts=[[標籤,值,...]]，lines=[{i:值的欄位,color}]，refs=[門檻值] */
-function mktChart(svg,pts,lines,refs=[]){
-  const W=640,H=190,L=60,R=12,T=10,B=26;
-  const vals=lines.flatMap(l=>pts.map(p=>p[l.i])).filter(v=>v!=null);
+function mktChart(svg,pts,lines,refs=[],hl=[]){
+  const W=640,H=190,L=60,R=12,T=hl.length?30:10,B=26;
+  hl=hl.filter(h=>h&&pts.some(p=>p[0]===h[0]));
+  const vals=lines.flatMap(l=>pts.map(p=>p[l.i])).concat(hl.map(h=>+h[1])).filter(v=>v!=null);
   let lo=Math.min(...vals),hi=Math.max(...vals);
   refs.forEach(r=>{if(r>lo-(hi-lo)*.3&&r<hi+(hi-lo)*.3){lo=Math.min(lo,r);hi=Math.max(hi,r)}});
   const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
@@ -1906,6 +1909,8 @@ function mktChart(svg,pts,lines,refs=[]){
     g+=`<polyline points="${d}" fill="none" stroke="${l.color}" stroke-width="2" stroke-linejoin="round"/>`;
     g+=`<circle cx="${x(li)}" cy="${y(pts[li][l.i])}" r="4" fill="${l.color}"/>`;
   });
+  /* 高點標記：點＋數字（日期） */
+  const hx=h=>x(pts.findIndex(p=>p[0]===h[0]));hl.forEach(h=>{const cx=hx(h),cy=y(+h[1]),an=cx>W-110?"end":cx<L+60?"start":"middle",dn=hl.some(o=>o!==h&&+o[1]>+h[1]&&Math.abs(hx(o)-cx)<170);g+=`<circle cx="${cx}" cy="${cy}" r="5" style="fill:var(--ink)"/><text x="${cx}" y="${dn?cy+26:cy-10}" text-anchor="${an}" style="fill:var(--ink);font-weight:700">${(+h[1]).toFixed(2)}（${+h[0].slice(5,7)}/${+h[0].slice(8)}）</text>`});
   svg.innerHTML=g;
 }
 
@@ -2095,9 +2100,9 @@ function anaShow(){const el=$("mkt-ana");if(!el)return;if(!anaK){anaLoad();futLo
   Z("ndc","景氣燈號",v=>v>=38?["景氣過熱，常在高點附近",-1]:v<=22?["景氣低迷，常在低點附近",1]:["景氣正常",0]);
   Z("pe","本益比",v=>v>20?["股價偏貴",-1]:v<13?["股價便宜",1]:["股價適中",0]);
   Z("margin","融資維持率",v=>v<140?["融資被追繳多，常接近低點",1]:v>170?["融資很賺，市場偏熱",-1]:["融資普通",0]);
-  Z("vix","恐慌指數",v=>v>=30?["很恐慌，常是低點附近",1]:v<15?["很樂觀，要小心",-1]:v>=20?["有點緊張",0]:["平靜",0]);
+  Z("vix","台灣恐慌指數",v=>v>=30?["很恐慌，常是低點附近",1]:v<15?["很樂觀，要小心",-1]:v>=20?["有點緊張",0]:["平靜",0]);
   const sc=t=>rows.filter(r=>r[3]===t).reduce((a,r)=>a+r[2][1],0),sS=sc("st"),sL=sc("lt");
-  /* 長線資料還沒載完（恐慌指數、本益比、景氣）先不下位置結論，免得閃一下「位置偏高、要小心」（Luna 2026-12-17） */const ltN=["景氣燈號","本益比","恐慌指數"].filter(k=>rows.some(r=>r[0]===k)).length;const sTxt=sS>=3?"短線偏多":sS<=-3?"短線偏弱":"短線在整理",lTxt=ltN<3?"位置計算中":sL>=1?"位置偏低、有撐":sL<=-1?"位置偏高、要小心":"位置適中";
+  /* 長線資料還沒載完（恐慌指數、本益比、景氣）先不下位置結論，免得閃一下「位置偏高、要小心」（Luna 2026-12-17） */const ltN=["景氣燈號","本益比","台灣恐慌指數"].filter(k=>rows.some(r=>r[0]===k)).length;const sTxt=sS>=3?"短線偏多":sS<=-3?"短線偏弱":"短線在整理",lTxt=ltN<3?"位置計算中":sL>=1?"位置偏低、有撐":sL<=-1?"位置偏高、要小心":"位置適中";
   const tip=bt>0?"已經打底確認，可以照計畫分批加碼。":bt===0&&base?`有打底跡象，等站回 20 日線＋日KD 低檔金叉兩個都出現再確認${retest?`；跌破 ${f(retest)} 可能再測前低 ${f(L[li])}`:""}。`:top?"有做頭跡象，先不要追高。":sS<=-3?"還在往下，先不急著加碼，等止跌訊號。":sS>=3?"趨勢向上，續抱就好，不用追高。":(!a20&&!a60?`${upD?"反彈中":"還在往下"}，站上 ${f(m20)}（20 日線）才算轉強。`:!a20?`跌破 20 日線，站回 ${f(m20)} 才算轉強；跌破 ${f(m60)}（60 日線）要小心。`:!a60?`站上 20 日線，過 ${f(m60)}（60 日線）才算轉強；跌破 ${f(m20)} 要小心。`:`${upD?"在 20 日線上":"回檔中"}，跌破 ${f(m20)}（20 日線）要小心。`);
   const tc=t=>t>0?"y":t<0?"n":"m",ic=t=>t>0?"▲":t<0?"▼":"－",sec=(t,h)=>`<h3>${h}</h3><ul class="ana-l">${rows.filter(r=>r[3]===t&&r[0]!=="趨勢"&&r[0]!=="成交量" /* 上面今日盤勢已經有（Luna 2026-12-18 重新整理） */).map(r=>`<li><span class="ic ${tc(r[2][1])}">${ic(r[2][1])}</span><span><b>${r[0]}</b><span class="rs">${r[1]}</span></span><span class="vs ${tc(r[2][1])}">${r[2][0]}</span></li>`).join("")}</ul>`;
   anaRes=[sS>=3?"hot":sS<=-3?"cold":"mid",sTxt.replace("短線",""),`${sTxt}，${lTxt}。`,tip];anaSum();
@@ -2113,6 +2118,8 @@ let anaRes=null;function anaSum(){const box=$("mkt-sum");if(!box)return;if(!anaK
 /* 3 個分頁按鈕放在止跌訊號下面（Luna 2026-12-16 M124） */
 function anaTabsPlace(){const box=$("mkt-sum");if(!box||!anaRes)return;let t=$("mkt-anat");if(!t){t=document.createElement("div");t.id="mkt-anat";t.className="ana-tabs ana-rt";t.innerHTML=["大盤分析","外資台積電","期貨結算"].map((x,i)=>`<button type="button" data-anat="${i}">${x}</button>`).join("")}
   const r=box.querySelector('[data-jump="mkt-ana"]');if(r)r.after(t)} /* M129：改回放在大盤分析結論下面（Luna） */
+/* 恐慌指數最近一次高點（Luna 2026-12-20，worker vixHi：前後 5 天最高且 ≥20 的最後一點＋近 3 個月最高） */
+function vixHiTxt(k,cls){const h=MKT&&MKT[k+"Hi"];if(!h||(!h[0]&&!h[1]))return "";const f=p=>`${(+p[1]).toFixed(2)}（${+p[0].slice(5,7)}/${+p[0].slice(8)} ${p[2]?"盤中":"收盤"}）`,a=[];if(h[0])a.push("最近一次高點 "+f(h[0]));if(h[1]&&(!h[0]||h[1][0]!==h[0][0]))a.push("近 3 個月最高 "+f(h[1]));return `<span class="${cls}">${a.join("<br>")}</span>`}
 function mktInit(){
   if(!MKT){$("mkt-cards").innerHTML='<p class="note">指標資料還沒載入。</p>';return}
   $("mkt-lead").textContent=upd(MKT.updated);
@@ -2135,10 +2142,10 @@ function mktInit(){
     let pctl="";
     if(def.zones&&s.length>20&&!NOW_ONLY.includes(def.key)){const below=s.filter(p=>p[1]<v).length,dd=t=>Date.parse(t.length<8?t+"-01":t),mo=Math.round((dd(last[0])-dd(s[0][0]))/2629800000);
       pctl=`<p class="pctl">比過去 ${mo>=12?Math.round(mo/12)+" 年":Math.max(1,mo)+" 個月"}中 ${Math.round(below/s.length*100)}% 的時間高</p>`}
-    sum+=`<a href="#mkt-${def.key}" data-jump="mkt-${def.key}"><span>${def.short}${def.key==="keep"&&MKT.keepX&&MKT.keepX.days?`<button type="button" class="kbtn${keepOpen?" on":""}" aria-expanded="${keepOpen}">追繳 ${keepOpen?"▲":"▼"}</button>`:""}</span><span class="v">${def.key==="m1b"?`${fmtV(last[1])}% / ${fmtV(last[2])}%`:def.key==="inst"?sgn(last[1]+last[2]+last[3])+" 億":fmtV(v)+(def.unit==="%"?"%":"")}</span><span class="pill ${tone}">${label}</span>${def.key==="keep"&&keepOpen&&MKT.keepX&&MKT.keepX.days?keepTbl(MKT.keepX):""}</a>`;
+    sum+=`<a href="#mkt-${def.key}" data-jump="mkt-${def.key}"><span>${def.short}${def.key==="keep"&&MKT.keepX&&MKT.keepX.days?`<button type="button" class="kbtn${keepOpen?" on":""}" aria-expanded="${keepOpen}">追繳 ${keepOpen?"▲":"▼"}</button>`:""}</span><span class="v">${def.key==="m1b"?`${fmtV(last[1])}% / ${fmtV(last[2])}%`:def.key==="inst"?sgn(last[1]+last[2]+last[3])+" 億":fmtV(v)+(def.unit==="%"?"%":"")}</span><span class="pill ${tone}">${label}</span>${def.key==="keep"&&keepOpen&&MKT.keepX&&MKT.keepX.days?keepTbl(MKT.keepX):""}${vixHiTxt(def.key,"vhi")}</a>`;
     cards+=`<div class="panel mcard" id="mkt-${def.key}"><h2>${def.name}</h2>
       <div class="top"><span class="big">${big}</span><span class="pill ${tone}">${label}</span><span class="asof">${def.asof(last[0])}</span></div>
-      ${def.zones?zoneBar(def,v):""}${pctl}${def.key==="inst"?instBlock(s):""}
+      ${def.zones?zoneBar(def,v):""}${vixHiTxt(def.key,"pctl vhc")}${pctl}${def.key==="inst"?instBlock(s):""}
       ${NOW_ONLY.includes(def.key)?"":`<svg class="chart" id="mkt-ch-${def.key}" viewBox="0 0 640 190" role="img" aria-label="${def.name}歷史走勢"></svg>`}
       ${def.key==="m1b"?'<div class="legend"><span><i style="background:var(--s2)"></i>M1B 年增率</span><span><i style="background:var(--s1)"></i>M2 年增率</span></div>':""}
       <p class="what">${def.what}</p></div>`;
@@ -2146,7 +2153,7 @@ function mktInit(){
   $("mkt-sum").innerHTML=sum;$("mkt-cards").innerHTML=cards;mgcSum();stopSum();anaShow();
   MKT_DEF.forEach(def=>{const s=MKT[def.key];if(!s||!s.length)return;
     if(NOW_ONLY.includes(def.key))return;
-    mktChart($("mkt-ch-"+def.key),s,def.key==="m1b"?[{i:1,color:"var(--s2)"},{i:2,color:"var(--s1)"}]:[{i:1,color:"var(--red)"}],def.zones?def.zones.slice(0,-1).map(z=>z[0]):[0])});
+    mktChart($("mkt-ch-"+def.key),s,def.key==="m1b"?[{i:1,color:"var(--s2)"},{i:2,color:"var(--s1)"}]:[{i:1,color:"var(--red)"}],def.zones?def.zones.slice(0,-1).map(z=>z[0]):[0],(MKT[def.key+"Hi"]||[]).filter((h,j,a)=>h&&(j===0||!a[0]||h[0]!==a[0][0])))});
   mktShow();
   if(!mktInit.bound)mktInit.bound=1,$("mkt-sum").addEventListener("click",e=>{if(e.target.closest(".kbtn")){e.preventDefault();e.stopPropagation();keepOpen=!keepOpen;mktInit();return}const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();mktOpen=a.dataset.jump;mktShow()});
 }
@@ -2790,8 +2797,8 @@ function ddRender(d){
   $("dd-body").innerHTML=`
     <h2 class="dd-h">近 25 年跌 20% 以上：${big.length} 次 <button class="qm" data-btnote="dd" aria-label="怎麼算">?</button></h2>${avg(big)}${table(big.slice().reverse())}${evTable(big.slice().reverse())}${(BT_NOTE.dd=`<ul class="gl-nt gl-ol zw-ul"><li>跌幅用加權指數的最高價、最低價算，從高點算到再創新高為止（中途從低點反彈 30% 以上也算一段結束）。10 年前的用每週高低點，日期是那一週。</li>${big.some(x=>x.ox!==undefined)?'<li>往左滑那頁用加權指數週線 MACD（12、26、9）算：DIF 跌破 0 軸那週的收盤價，到這波最低點再跌幾 %；0 軸上死叉＝DIF、MACD 都在 0 軸上時 DIF 往下穿過 MACD，到 DIF 跌破 0 軸隔多久，沒有就寫「無」。</li>':""}<li>國安基金、限空令的已跌、再跌用收盤價算；過去不代表未來。</li></ul>`,"")}`}
 async function liveMkt(){api("/api/stop?v=2").then(stopRender);api("/api/mgc?v=6").then(mgcRender);
-  const d=await api("/api/mkt?v=2");if(!d||!MKT)return;
-  ["inst","vix","usvix","retail","ndc","m1b"].forEach(k=>{if(d[k]&&d[k].length)MKT[k]=d[k]});
+  const d=await api("/api/mkt?v=5");if(!d||!MKT)return;
+  ["inst","vix","usvix","retail","ndc","m1b"].forEach(k=>{if(d[k]&&d[k].length)MKT[k]=d[k]});MKT.vixHi=d.vixHi;MKT.usvixHi=d.usvixHi;
   MKT.updated=d.updated+LIVE;mktInit();
   // 本益比、融資維持率是盤後資料，各自抓（Luna 2026-10-24）
   delete MKT.margin;{let o=null,g=null;try{o=JSON.parse(localStorage.getItem("facai-mgc")||"null");g=JSON.parse(localStorage.getItem("facai-mgs")||"null")}catch(_){}if(g)mgsSet(g);if(o)mgcSet(o);else mktInit()} /* 內嵌的舊融資維持率不要顯示（Luna 2026-11-20 看到 149.98%） */

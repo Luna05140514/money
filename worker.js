@@ -500,15 +500,24 @@ async function inst() {
   }
   return null;
 }
-async function vixNow() {
-  for (let b = 0; b < 2; b++) {
-    const d = new Date(Date.now() + 8 * 3600e3); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - b);
-    const r = await fetch(`https://www.taifex.com.tw/file/taifex/Dailydownload/vix/log2data/${d.toISOString().slice(0, 7).replace("-", "")}new.txt`, { headers: { "User-Agent": UA } });
-    if (!r.ok) continue;
-    const rows = new TextDecoder("latin1").decode(await r.arrayBuffer()).split(/\r?\n/).map(l => l.trim().split(/\s+/)).filter(p => p.length >= 3 && /^\d{8}$/.test(p[0]) && num(p[2]) != null);
-    if (rows.length) { const p = rows.at(-1); return [[`${p[0].slice(0, 4)}-${p[0].slice(4, 6)}-${p[0].slice(6)}`, num(p[2])]]; }
-  }
-  return null;
+// 恐慌指數最近一次高點（Luna 2026-12-20）：前後 5 個交易日內最高、且 ≥20 的最後一個點；另外給近 3 個月最高
+function vixHi(rows) {
+  if (!rows || rows.length < 2) return null;
+  const n = rows.length; let pk = null;
+  for (let i = n - 1; i >= 0 && !pk; i--) { const v = rows[i][1]; if (v < 20) continue; let ok = true;
+    for (let j = Math.max(0, i - 5); j <= Math.min(n - 1, i + 5); j++) if (rows[j][1] > v) { ok = false; break; }
+    if (ok) pk = rows[i]; }
+  const r3 = rows.slice(-63); let mx = r3[0]; for (const r of r3) if (r[1] >= mx[1]) mx = r;
+  return [pk, mx];
+}
+async function vixHist() { // 期交所每月一個檔，只留最近 4 個月（更早的檔已下架）
+  const ms = [3, 2, 1, 0].map(b => { const d = new Date(Date.now() + 8 * 3600e3); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - b); return d.toISOString().slice(0, 7).replace("-", ""); });
+  const parts = await Promise.all(ms.map(async m => { try {
+    const r = await fetch(`https://www.taifex.com.tw/file/taifex/Dailydownload/vix/log2data/${m}new.txt`, { headers: { "User-Agent": UA }, redirect: "manual" });
+    if (!r.ok) return [];
+    return new TextDecoder("latin1").decode(await r.arrayBuffer()).split(/\r?\n/).map(l => l.trim().split(/\s+/)).filter(p => p.length >= 3 && /^\d{8}$/.test(p[0]) && num(p[2]) != null).map(p => [`${p[0].slice(0, 4)}-${p[0].slice(4, 6)}-${p[0].slice(6)}`, num(p[2])]);
+  } catch (e) { return []; } }));
+  const rows = parts.flat(); return rows.length ? rows : null;
 }
 async function taifexCsv(url, form) {
   const r = await get(url, { method: "POST", body: new URLSearchParams(form), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
@@ -635,16 +644,47 @@ async function m1b() {
     const [y, m] = r[0].split("M"); return [`${y}-${m.padStart(2, "0")}`, Math.round(num(r[i1]) * 100) / 100, Math.round(num(r[i2]) * 100) / 100];
   }).slice(-13);
 }
-async function usVix() { // 美國恐慌指數 VIX（Luna 2026-11-19），Yahoo ^VIX 最後一筆收盤（盤中是即時）
-  const d = await chart("^VIX", "5d"); if (!d || !d.timestamp) return null;
-  const q = d.indicators.quote[0].close; for (let i = d.timestamp.length - 1; i >= 0; i--) if (q[i] != null)
-    return [[new Date((d.timestamp[i] - 5 * 3600) * 1000).toISOString().slice(0, 10), Math.round(q[i] * 100) / 100]];
+// 期交所每分鐘 VIX（月 zip，每天一個檔 tvix_YYYYMMDD），找那天盤中最高（Luna 2026-12-20：網路說這次到 60 以上）
+async function vixDayMax(day) {
+  try {
+    const m = day.slice(0, 7).replace("-", ""), r = await fetch(`https://www.taifex.com.tw/file/taifex/Dailydownload/vix/logdata/${m}${encodeURIComponent("歷史紀錄波動率指數_新VIX")}.zip`, { headers: { "User-Agent": UA }, redirect: "manual" });
+    if (!r.ok) return null;
+    const b = new Uint8Array(await r.arrayBuffer()), dv = new DataView(b.buffer), want = "tvix_" + day.replace(/-/g, "");
+    let e = b.length - 22; while (e > 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    let o = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+    for (let k = 0; k < n; k++) {
+      const meth = dv.getUint16(o + 10, true), cs = dv.getUint32(o + 20, true), fl = dv.getUint16(o + 28, true), xl = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true), lo = dv.getUint32(o + 42, true);
+      const name = new TextDecoder("latin1").decode(b.subarray(o + 46, o + 46 + fl));
+      if (name === want) {
+        const st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = b.subarray(st, st + cs);
+        const txt = meth === 0 ? raw : new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+        let mx = null; for (const l of new TextDecoder("latin1").decode(txt).split(/\r?\n/)) { const p = l.trim().split(/\s+/); if (p.length >= 3 && /^\d{8}$/.test(p[0])) { const v = num(p.at(-1)); if (v != null && (mx == null || v > mx)) mx = v; } }
+        return mx;
+      }
+      o += 46 + fl + xl + cl;
+    }
+  } catch (e) {}
   return null;
 }
+async function vixHiTw(rows) { // 用收盤找高點那天，再換成那天盤中最高（本月的分鐘檔要月底才有，先用收盤）
+  const h = vixHi(rows); if (!h) return null;
+  const memo = {}; for (const p of h) if (p && !(p[0] in memo)) memo[p[0]] = vixDayMax(p[0]);
+  return Promise.all(h.map(async p => { if (!p) return p; const m = await memo[p[0]]; return m != null && m > p[1] ? [p[0], m, 1] : p; }));
+}
+async function usVix() { // 美國恐慌指數 VIX（Luna 2026-11-19），Yahoo ^VIX 近 4 個月日收盤（最後一筆盤中是即時）
+  const d = await chart("^VIX", "6mo"); if (!d || !d.timestamp) return null;
+  const q = d.indicators.quote[0].close, hq = d.indicators.quote[0].high, rows = [];
+  d.timestamp.forEach((t, i) => { if (q[i] != null) rows.push([new Date((t - 5 * 3600) * 1000).toISOString().slice(0, 10), Math.round(q[i] * 100) / 100, hq[i] != null ? Math.round(hq[i] * 100) / 100 : null]); });
+  return rows.length ? rows : null;
+}
 async function market() {
-  const jobs = { inst: inst(), vix: vixNow(), usvix: usVix(), retail: retail(), ndc: ndc(), m1b: m1b() };
+  const jobs = { inst: inst(), vix: vixHist(), usvix: usVix(), retail: retail(), ndc: ndc(), m1b: m1b() };
   const out = { updated: `${twDay(0)} ${new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16)}` };
   await Promise.all(Object.entries(jobs).map(([k, p]) => p.then(v => { if (v && v.length) out[k] = v; }, () => {})));
+  // 頁面只顯示最新一筆；高點用盤中最高（台灣：期交所分鐘檔；美國：Yahoo 每天最高）
+  // 恐慌指數給整段收盤（畫半年曲線，Luna 2026-12-20；台灣期交所只放最近 4 個月）
+  if (out.vix) { out.vixHi = await vixHiTw(out.vix).catch(() => vixHi(out.vix)); }
+  if (out.usvix) { const u = out.usvix; out.usvixHi = (vixHi(u.map(r => [r[0], r[2] ?? r[1]])) || []).map(p => p && [p[0], p[1], 1]); out.usvix = u.map(r => [r[0], r[1]]); }
   return out;
 }
 

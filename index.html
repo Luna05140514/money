@@ -800,7 +800,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M194</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M195</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2738,7 +2738,8 @@ async function sfcBtRun(w){const x=btCtx(w||"sfc"),k=x.k,c=x.c,us=x.us,el=$(x.el
     // Yahoo 歷史常常還沒有今天：用頁面上的今天資料補（大盤用日 K，個股用即時報價）
     {const L=d.K[d.K.length-1][0],td=new Date(Date.now()+8*36e5),tds=td.toISOString().slice(0,10);let add=null;
       if(x.w==="fc"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>L)add=fcK[fcK.length-1].slice(0,6);
-      else if(x.w==="sfc"){const q=sfcQ[k]&&sfcQ[k].v;if(q&&q.last>0&&tds>L&&td.getUTCDay()%6&&!us)add=[tds,q.o>0?q.o:q.last,q.h>0?q.h:q.last,q.l>0?q.l:q.last,q.last,q.v||0]}
+      else if(x.w==="sfc"){const q=sfcQ[k]&&sfcQ[k].v;const qd=q&&/^\d{4}-\d\d-\d\d$/.test(q.date||"")?q.date:(td.getUTCHours()>=9&&td.getUTCDay()%6?tds:""); /* 用報價自己的日期（Luna 2026-12-23 半夜：還沒開盤就出現「12/23 賣出」，是把 12/22 收盤當成 12/23） */
+      if(q&&q.last>0&&qd>L&&!us)add=[qd,q.o>0?q.o:q.last,q.h>0?q.h:q.last,q.l>0?q.l:q.last,q.last,q.v||0]}
       if(add)d.K.push(add)}
     const sig=await fcBtSig(d.K,x.w==="fc"?0:1,p=>{if(sfcBtBusy===k&&curPage()===x.w)el.innerHTML=`<p class="sfc-btw">回測計算中… ${Math.max(0,Math.min(99,p))}%</p>`});
     if(x.w==="sfc"&&!us&&FC_LEV.includes(c)){const tw=await twWGet();if(!tw)throw 0;sig.forEach((s,t)=>{const w=s&&tw.get(d.K[t][0]);if(w)s.W=w})} // 正二的大方向用加權指數的

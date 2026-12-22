@@ -311,7 +311,7 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .zone-wrap .mk::after{content:"";display:block;width:3px;height:24px;background:var(--ink);border:1px solid var(--surface);margin:0 auto}
 .mcard .chart{margin-top:10px}
 .mcard .pctl{font-size:13px;color:var(--muted);margin-top:4px}
-.sox-p{margin:12px 0}.sox-h{font-size:21px;margin:0 0 6px;display:flex;gap:8px;align-items:center}.sox-v{font-size:19px;line-height:1.6;margin:0}.sox-t{font-size:18px;font-weight:700;margin:6px 0}
+.sox-p{margin:12px 0}.mx-p summary{font-size:20px;font-weight:700;cursor:pointer;padding:4px 0}.mx-c{margin:16px 0 8px;border-top:1px solid var(--line);padding-top:10px}.mx-h{font-size:19px;margin:6px 0}.mx-now{font-size:18px;font-weight:700;margin:4px 0}.mx-now small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.mx-lg{display:flex;gap:14px;font-size:15px}.mx-lg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}.mx-ch{width:100%;height:auto;display:block}.sox-h{font-size:21px;margin:0 0 6px;display:flex;gap:8px;align-items:center}.sox-v{font-size:19px;line-height:1.6;margin:0}.sox-t{font-size:18px;font-weight:700;margin:6px 0}
 .vhi{grid-column:1/-1;font-size:17px;color:var(--muted);line-height:1.5}
 .vhc{display:block;font-size:17px}
 .igrid,.navgrid.igrid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -496,6 +496,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 .sg-tbl tr.h th{background:var(--bg);color:var(--red);font-size:16px}
 .hits{margin:10px 0 0;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
 .wd-mv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}
+.wd-zm{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0 0}.wd-zm span{font-size:17px;color:var(--muted);min-width:56px;text-align:center}.wd-zm button{font:inherit;font-size:20px;font-weight:700;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface,#fff);color:var(--ink);cursor:pointer}.wd-zm button:disabled{opacity:.4}
 .wd-mv button{font:inherit;font-size:20px;font-weight:700;min-height:52px;border-radius:12px;border:2px solid var(--gold);background:var(--gold-soft);color:var(--ink);cursor:pointer}
 .wd-mv button:disabled{opacity:.35;cursor:default}
 .wrow .sigs{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:-4px}
@@ -645,6 +646,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 .wd-eps .q div span small{display:block;font-size:14px;color:var(--muted)}
 .wd-eps .q div{align-items:center}
 .wd-dv{grid-template-columns:2fr 3fr}
+.wd-one{grid-template-columns:1fr}.wd-dv .sk b{color:var(--gold-ink,#8a5a00)}
 .wd-kpi+.wd-eps{margin-top:10px}
 .wd-dv .q div{font-size:18px}
 .wd-dv .q div span{white-space:nowrap}
@@ -797,7 +799,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M175</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M179</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -997,6 +999,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
     <h1>大盤回測</h1>
     <div class="pg-tabs bt-sw" role="tablist"><button data-go="fc" aria-current="page">大盤回測</button><button data-go="sfc">個股回測</button></div>
     <div class="panel sox-p" id="fc-sox" hidden></div>
+    <div class="panel mx-p" id="fc-mx" hidden></div>
     <div id="fc-body"><p class="muted">資料載入中…</p></div>
     <div id="fc-bt"></div>
     <p class="src">資料來源：Yahoo Finance（加權指數週 K）。數字的版權屬於原提供者，本站只做整理和計算，僅供參考，不代表未來一定會這樣走。</p>
@@ -1716,7 +1719,28 @@ function fire(){
 }
 
 const calc={stock:stockCalc,compound,fire};
-function render(p){if(calc[p])calc[p]();if(p==="fc")soxLoad()}
+function render(p){if(calc[p])calc[p]();if(p==="fc"){mxLoad()}} /* 費半提醒拿掉（Luna 2026-12-22），soxLoad 留著不用 */
+/* 月 MACD 死叉後再跌多少（Luna 2026-12-22，backtest/月MACD死叉離0軸/結果.md）：3 張長條圖＋現在狀態（月 K 用日 K 合成，12,26,9；遠＝死叉時 DIF ÷ 收盤 ≥3%）。只提醒，不改買賣規則 */
+const MX_D=[["大盤死叉後，台股再跌多少",[["2008/1",47,1],["2011/8",15,1],["2015/7",17,1],["2018/8",16,1],["2022/3",29,1],["2025/3",16,1],["2000/9",47,0],["2004/10",1,0],["2005/4",0.4,0],["2005/9",8,0],["2020/3",1,0]],"tw"],
+ ["費半死叉後，台股再跌多少",[["2000/10",39,1],["2011/8",15,1],["2015/7",17,1],["2018/9",15,1],["2022/2",29,1],["2025/1",26,1],["2004/9",5,0],["2006/7",1,0],["2007/11",54,0],["2012/5",6,0]],"sx"],
+ ["大盤死叉後，正二 00631L 再跌多少",[["2015/7",31,1],["2018/8",29,1],["2022/3",46,1],["2025/3",35,1],["2020/3",0.4,0]],"tw"]];
+let mxS={},mxT=0;
+function mxMacd(K){const M=[];K.forEach(r=>{const m=r[0].slice(0,7);if(M.length&&M[M.length-1][0]===m)M[M.length-1][1]=r[4];else M.push([m,r[4]])});
+  const C=M.map(x=>x[1]),em=(x,n)=>{const o=[x[0]];for(let i=1;i<x.length;i++)o.push(o[i-1]+(x[i]-o[i-1])*2/(n+1));return o},a=em(C,12),b=em(C,26),d=C.map((_,i)=>a[i]-b[i]),s=em(d,9),h=d.map((v,i)=>v-s[i]),n=C.length-1;
+  if(n<40)return null;let i=n;if(h[n]<0)while(i>0&&h[i-1]<0)i--;
+  return {dead:h[n]<0,since:M[i][0],far:h[n]<0?d[i]/C[i]*100>=3:null,dif:d[n]/C[n]*100,mon:M[n][0]}}
+function mxBars(t,L){const W=360,H=230,B=40,T=28,gap=14,n=L.length,nf=L.filter(x=>x[2]).length,bw=(W-12-gap)/n,mx=Math.max(...L.map(x=>x[1]),10),Y=v=>T+(H-T-B)*(1-v/mx);
+  let g="",x=6;L.forEach((r,i)=>{if(i===nf)x+=gap;const y=Y(r[1]),c=r[2]?"var(--red)":"#e0a100";g+=`<rect x="${x+bw*.12}" y="${y}" width="${bw*.76}" height="${H-B-y}" rx="3" fill="${c}"/><text x="${x+bw/2}" y="${y-5}" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:700">${r[1]}%</text><text x="${x+bw/2}" y="${H-B+16}" text-anchor="middle" style="fill:var(--muted);font-size:11px">${r[0].split("/")[0]}</text><text x="${x+bw/2}" y="${H-B+30}" text-anchor="middle" style="fill:var(--muted);font-size:11px">${r[0].split("/")[1]}月</text>`;x+=bw});
+  return `<h4 class="mx-h">${t}</h4><div class="mx-lg"><span><i style="background:var(--red)"></i>🔴 離 0 軸遠</span><span><i style="background:#e0a100"></i>🟡 離 0 軸近</span></div><svg viewBox="0 0 ${W} ${H}" class="mx-ch" role="img" aria-label="${t}">${g}</svg>`}
+function mxNow(k,nm){const s=mxS[k];if(!s)return `<p class="mx-now">${nm}：算不出來</p>`;const md=x=>`${x.slice(0,4)}/${+x.slice(5)}`;
+  return `<p class="mx-now">${nm}：${s.dead?`🔴 死叉中（${md(s.since)} 起），${s.far?"離 0 軸遠":"離 0 軸近"}`:"🟢 沒有死叉"}<small>DIF 是收盤的 ${s.dif.toFixed(1)}%，${md(s.mon)} 還沒結束，月底收盤才確定</small></p>`}
+function mxShow(){const el=$("fc-mx");if(!el)return;
+  el.innerHTML=`<details${mxOpen?" open":""}><summary>月 MACD 死叉後再跌多少（3 張圖）</summary>${MX_D.map(([t,L,k])=>`<div class="mx-c">${mxNow(k,k==="tw"?"大盤現在":"費半現在")}${mxBars(t,L)}</div>`).join("")}<p class="muted">再跌＝死叉那個月收盤，到下次金叉前的最低價跌幾 %。離 0 軸遠＝死叉時 DIF 在收盤的 3% 以上（看完資料才定的門檻，次數少）。離 0 軸遠的死叉，台股每次都再跌 15% 以上。只是提醒，沒有算進回測。</p></details>`;
+  el.hidden=false;el.querySelector("details").addEventListener("toggle",e=>{mxOpen=e.target.open})}
+let mxOpen=false;async function mxLoad(){if(!ON_CF||Date.now()-mxT<6e5){mxShow();return}mxT=Date.now();mxShow();
+  const [a,b]=await Promise.all([api("/api/sfcbt?c=TWII&v=3"),api("/api/sfcbt?us=%5ESOX&v=3")]);
+  if(a&&a.K){const K=a.K.slice();if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);mxS.tw=mxMacd(K)}if(b&&b.K)mxS.sx=mxMacd(b.K);mxShow()}
+
 /* 費半提醒（Luna 2026-12-21「把費半加入大盤回測」）：費半離一年高點跌幾 %，10% 留意、15% 防守、20% 很危險；只提醒，不算進回測 */
 let soxT=0;async function soxLoad(){const el=$("fc-sox");if(!el||!ON_CF||Date.now()-soxT<6e5)return;const d=await api("/api/ixk?k=%5ESOX&v=1");const k=d&&d.kline;if(!k||k.length<30)return;soxT=Date.now();
   const r=k.slice(-250),last=r[r.length-1];let hi=r[0];r.forEach(x=>{if(x[4]>=hi[4])hi=x});const dd=(1-last[4]/hi[4])*100,md=t=>`${+t.slice(5,7)}/${+t.slice(8)}`,n=v=>Math.round(v).toLocaleString("zh-TW");
@@ -2527,7 +2551,7 @@ function sfcRender(){const k=(sfcUs?"u:":"c:")+sfcCode,d=sfcD[k];if(!d)return;co
 // 個股回測查詢（Luna 2026-11-19）：任何一檔，用它自己的 3 個燈算 3、5、10 年（和 backtest/個股個別與合併.js 同規則）
 /* 版面乾淨（Luna 2026-12-01）：每頁最下面的說明收進標題旁的 ?，資料來源縮成一行，點了才展開 */
 function pgClean(){document.querySelectorAll("section").forEach(sec=>{const src=sec.querySelector(":scope > p.src");if(!src||src.dataset.cl)return;src.dataset.cl=1;const pv=src.previousElementSibling,h=sec.querySelector(":scope > h1");
-  if(pv&&pv.matches("p.note")&&h){BT_NOTE["pg-"+sec.id]=pv.outerHTML;pv.remove();h.insertAdjacentHTML("beforeend",` <button class="qm" data-btnote="pg-${sec.id}" aria-label="說明">?</button>`)}
+  if(pv&&pv.matches("p.note")&&h&&sec.id==="mkt")pv.remove(); /* 高低指標標題旁的 ? 拿掉（Luna 2026-12-22） */else if(pv&&pv.matches("p.note")&&h){BT_NOTE["pg-"+sec.id]=pv.outerHTML;pv.remove();h.insertAdjacentHTML("beforeend",` <button class="qm" data-btnote="pg-${sec.id}" aria-label="說明">?</button>`)}
   const d=document.createElement("details");d.className="src-d";d.innerHTML="<summary>資料來源</summary>";src.replaceWith(d);d.appendChild(src)})}
 /* 歷史燈號變換點了才打開、回測說明改成標題旁的 ?（Luna 2026-11-30） */const BT_FO={h:false,s:false},BT_NOTE={};document.addEventListener("click",e=>{const q=e.target.closest("[data-btnote]");if(!q)return;const h=BT_NOTE[q.dataset.btnote];if(!h)return;let box=$("gl-pop");if(!box){box=document.createElement("div");box.id="gl-pop";box.className="sg-pop";document.body.appendChild(box);box.addEventListener("click",e=>{if(e.target===box||e.target.closest(".sg-x"))box.hidden=true})}box.innerHTML=`<div class="sg-card gl-card" role="dialog" aria-label="回測怎麼算"><button class="sg-x" aria-label="關閉">✕ 關閉</button><h2>${({zw:"有沒有站穩怎麼看",dd:"歷史跌幅怎麼算"})[q.dataset.btnote]||(/^pg-/.test(q.dataset.btnote)?"說明":"回測怎麼算")}</h2>${h}</div>`;box.hidden=false});document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold)BT_FO[d.dataset.fold]=d.open},true);
 try{pgClean()}catch(_){}
@@ -3652,7 +3676,7 @@ async function wdRender(c){
   let x=wdCache[c];
   for(let t=0;!x&&t<3;t++){
     if(t){body.innerHTML=head+`<div class="wd-sec"><p class="muted">資料來源有點忙，正在重新抓取（第 ${t+1} 次）…</p></div>`;await new Promise(r=>setTimeout(r,t*2000));if(wdCode!==c||curPage()!=="wdetail")return}
-    x=await api(`/api/detail?${us?"us":"c"}=${encodeURIComponent(c)}&v=13`);if(x&&x.error)x=null;
+    x=await api(`/api/detail?${us?"us":"c"}=${encodeURIComponent(c)}&v=14`);if(x&&x.error)x=null;
   }
   if(x){wdCache[c]=x;watchValFromDetail(c,x)}
   if(!x){delete wdCache[c];body.innerHTML=head+'<div class="wd-sec"><p>暫時抓不到這一檔的資料，請稍後按右上角「重新整理」。</p></div>';return}
@@ -3869,12 +3893,15 @@ function wdKDraw(){
     const yr=new Date(Date.now()-365*864e5).toISOString().slice(0,10),sum=dv.filter(v=>v[0]>=yr).reduce((a,v)=>a+v[1],0),ds=v=>v?v.replace(/-/g,"/"):"—";
     box.innerHTML=`<h2>配息${qm("除權息")}</h2>${seg}${dv.length?`<div class="wd-kpi"><div><b>${f2(sum)}</b><span>近一年配息${wdK.us?"（美元）":"（元）"}</span></div><div><b>${last?(sum/last*100).toFixed(2)+"%":"—"}</b><span>殖利率${qm("殖利率")}</span></div></div>
     ${(()=>{const by={},seen={},ty=new Date().getFullYear()+"";dv.forEach(v=>{if(seen[v[0]])return;seen[v[0]]=1;(by[v[0].slice(0,4)]=by[v[0].slice(0,4)]||[]).push(v)});
-      return Object.keys(by).sort().reverse().slice(0,5).map(y=>{const l=by[y],t=l.reduce((a,v)=>a+v[1],0);
-        return `<div class="wd-eps wd-dv"><div class="q">${l.map(v=>`<div><span>除息 ${v[0].slice(5).replace("-","/")}${v[2]?`<small>發放 ${v[2].slice(5).replace("-","/")}</small>`:""}</span><b>${f2(v[1])}</b></div>`).join("")}</div><div class="t"><span>${y} 年</span><b>${f2(t)}</b><small>${y===ty?"今年累計":"全年合計"}</small></div></div>`}).join("")})()}
-    <p class="muted">左邊是全年加起來，右邊是每一次配息（除息日和發放日）${wdK.us?"（美元）":"（元）"}。除息日前一天買進才領得到；發放日是錢匯進帳戶的日子。${dv.some(v=>!v[2])?"有些查不到發放日，顯示「—」。":""}</p>`:"<p>近 5 年沒有配息。</p>"}`;
+      /* 年配只寫那一次、不寫合計；配股也列出來（Luna 2026-12-22） */const sk=v=>v[3]>0?`<div class="sk"><span>配股<small>每張配 ${+(v[3]*100).toFixed(1)} 股</small></span><b>${(+v[3]).toFixed(2)} 元</b></div>`:"",
+        rw=(v,y)=>`${v[1]>0?`<div><span>${y?y+" 年 ":""}除息 ${v[0].slice(5).replace("-","/")}${v[2]?`<small>發放 ${v[2].slice(5).replace("-","/")}</small>`:""}</span><b>${f2(v[1])} 元</b></div>`:`<div><span>${y?y+" 年 ":""}除權 ${v[0].slice(5).replace("-","/")}</span><b>不配息</b></div>`}${sk(v)}`;
+      return Object.keys(by).sort().reverse().slice(0,5).map(y=>{const l=by[y],t=l.reduce((a,v)=>a+v[1],0),ts=l.reduce((a,v)=>a+(v[3]||0),0);
+        if(l.length===1)return `<div class="wd-eps wd-dv wd-one"><div class="q">${rw(l[0],y)}</div></div>`;
+        return `<div class="wd-eps wd-dv"><div class="q">${l.map(v=>rw(v)).join("")}</div><div class="t"><span>${y} 年</span><b>${f2(t)}</b><small>${y===ty?"今年累計":"全年合計"}${ts>0?`<br>配股 ${ts.toFixed(2)} 元`:""}</small></div></div>`}).join("")})()}
+    <p class="muted">一年配好幾次的，左邊是全年加起來，右邊是每一次配息（除息日和發放日）；一年只配一次的就直接寫那一次。金額單位${wdK.us?"美元":"元"}。配股 1 元＝每張（1,000 股）配 100 股。除息日前一天買進才領得到；發放日是錢匯進帳戶的日子。${dv.some(v=>!v[2])?"有些查不到發放日，顯示「—」。":""}</p>`:"<p>近 5 年沒有配息。</p>"}`;
     wdKBind();return;
   }
-  const all=wdAgg(wdK.daily,wdK.period),c=wdCalc(all),N=Math.min(wdK.period==="m"?48:wdK.period==="w"?52:60,all.length) /* 手機上 100 根擠成一坨，改日 60、週 52、月 48 根（Luna 2026-12-21） */,s0=all.length-N;
+  const all=wdAgg(wdK.daily,wdK.period),c=wdCalc(all),N=Math.min(wdKN(),all.length) /* 手機上 100 根擠成一坨，預設日 60、週 52、月 48 根，可以按放大縮小（Luna 2026-12-21） */,s0=all.length-N;
   const k=all.slice(s0),T=a=>a.slice(s0),sel=wdK.sel==null||wdK.sel>=N?N-1:wdK.sel,b=k[sel],pv=all[s0+sel-1];wdK.selN=N;wdK.selAt=sel;
   const f2=v=>v==null?"—":v.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2});
   const r1=v=>v==null?"—":(Math.round(v*10)/10).toString(),r2=v=>v==null?"—":(Math.round(v*100)/100).toString();
@@ -3922,6 +3949,7 @@ function wdKDraw(){
   ${tl.dr||tl.tg?`<div class="wd-info">${tl.dr?`<span class="nw"><b class="tlD">壓力線 ${f2(tl.dr[2])}</b>（${tl.dr[0].replace(/-/g,"/")}）</span>　`:'<span class="nw"><b>創新高</b></span>　'}${tl.tg?`<span class="nw"><b class="tlT">支撐線 ${f2(tl.tg[2])}</b>（${tl.tg[0].replace(/-/g,"/")}）</span>`:""}${qm("天龍地虎")}</div>`:""}
   <div class="wd-legend wd-ma">${WD_MA.map(([n,col],j)=>dot(col,`${n}MA ${f2(ma[j][sel])}`)).join("")}</div>
   ${main}
+  <div class="wd-zm"><button data-zm="1"${wdKN()<=WD_ZL[0]?" disabled":""}>＋ 放大</button><span>${N} 根</span><button data-zm="-1"${N<wdKN()||wdKN()>=WD_ZL[WD_ZL.length-1]?" disabled":""}>－ 縮小</button></div>
   <div class="wd-mv"><button data-mv="-1" aria-label="往前一${wdK.period==="m"?"個月":wdK.period==="w"?"週":"天"}"${sel<=0?" disabled":""}>‹ 前一${wdK.period==="m"?"月":wdK.period==="w"?"週":"天"}</button><button data-mv="1" aria-label="往後一${wdK.period==="m"?"個月":wdK.period==="w"?"週":"天"}"${sel>=N-1?" disabled":""}>後一${wdK.period==="m"?"月":wdK.period==="w"?"週":"天"} ›</button></div>
   <div class="wd-seg wd-ind">${tab("ind","vol","成交量",wdK.ind)}${tab("ind","kdj","KDJ",wdK.ind)}${tab("ind","macd","MACD",wdK.ind)}${tab("ind","pb","布林%b",wdK.ind)}</div><p class="glrow" style="margin:4px 0 0">${(()=>{const m={vol:["成交量","成交量"],kdj:["KD","KDJ"],macd:["MACD","MACD"],pb:["布林","布林%b"]}[wdK.ind]||["成交量","成交量"];return `<button class="qc" data-term="${m[0]}">${m[1]} 是什麼？</button>`})()}</p>
   <div class="wd-vals">${vals2}</div>
@@ -3931,16 +3959,18 @@ function wdKDraw(){
 }
 // 左右箭頭：虛線往前／往後移一根 K 棒
 function wdKMove(dir){const n=wdK.selN||0;if(!n)return;const i=Math.max(0,Math.min(n-1,(wdK.selAt==null?n-1:wdK.selAt)+dir));if(i===wdK.selAt)return;wdK.sel=i;wdKDraw()}
+/* K 線放大縮小（Luna 2026-12-21）：放大＝根數變少 */const WD_ZL=[20,30,45,60,90,120,180,250];const wdKN=()=>(wdK.zn&&wdK.zn[wdK.period])||(wdK.period==="m"?48:wdK.period==="w"?52:60);
 function wdKBind(){
   if(!wdKDraw.bound){wdKDraw.bound=1;
     $("wd-body").addEventListener("click",e=>{const pb=e.target.closest("[data-per]"),ib=e.target.closest("[data-ind]");
       if(pb){wdK.period=pb.dataset.per;wdK.sel=null;wdKDraw();return}
       if(ib){wdK.ind=ib.dataset.ind;wdKDraw();return}
       const yb=e.target.closest("[data-pey]");if(yb){wdK.pey=yb.dataset.pey;wdKDraw();return}
-      const mv=e.target.closest("[data-mv]");if(mv){wdKMove(+mv.dataset.mv);return}});
+      const mv=e.target.closest("[data-mv]");if(mv){wdKMove(+mv.dataset.mv);return}
+      const zb=e.target.closest("[data-zm]");if(zb){const n=wdKN(),i=+zb.dataset.zm>0?WD_ZL.filter(x=>x<n).pop():WD_ZL.find(x=>x>n);if(i){(wdK.zn=wdK.zn||{})[wdK.period]=i;wdK.sel=null;wdKDraw()}return}});
     document.addEventListener("keydown",e=>{if(curPage()!=="wdetail"||!wdK.selN||!$("wd-k"))return;if(e.key==="ArrowLeft")wdKMove(-1);else if(e.key==="ArrowRight")wdKMove(1)});
     $("wd-body").addEventListener("pointerdown",e=>{const sv=e.target.closest(".wd-chart");if(!sv)return;
-      const r=sv.getBoundingClientRect(),n=+sv.dataset.n,x=(e.clientX-r.left)/r.width*360,i=Math.round((x-4)/((360-44-4)/n)-.5);
+      const r=sv.getBoundingClientRect(),n=+sv.dataset.n,x=(e.clientX-r.left)/r.width*360,i=Math.round((x-4)/((360-52-4)/n)-.5);
       wdK.sel=Math.max(0,Math.min(n-1,i));wdKDraw()});}
 }
 function wdRiver(r){

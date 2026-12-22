@@ -974,8 +974,9 @@ async function detail(code, us) {
   try {
     if (!us) {
       const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDividend&data_id=${code}&start_date=${new Date().getUTCFullYear() - 6}-01-01`)).json();
-      const fm = (j.data || []).filter(x => x.CashExDividendTradingDate && (x.CashEarningsDistribution + x.CashStatutorySurplus) > 0)
-        .map(x => [x.CashExDividendTradingDate, rp(x.CashEarningsDistribution + x.CashStatutorySurplus), x.CashDividendPaymentDate || ""]).sort();
+      // 第 4 個是配股（元，Luna 2026-12-22：配股也要加入）
+      const fm = (j.data || []).map(x => { const c = (x.CashEarningsDistribution || 0) + (x.CashStatutorySurplus || 0), st = (x.StockEarningsDistribution || 0) + (x.StockStatutorySurplus || 0), dt = c > 0 ? x.CashExDividendTradingDate : x.StockExDividendTradingDate;
+        return dt && (c > 0 || st > 0) ? [dt, c > 0 ? rp(c) : 0, c > 0 ? x.CashDividendPaymentDate || "" : "", Math.round(st * 1e4) / 1e4] : null; }).filter(Boolean).sort();
       if (fm.length) divs = fm;
     } else {
       const j = await (await get(`https://api.nasdaq.com/api/quote/${code}/dividends?assetclass=stocks`, { headers: { Accept: "application/json" } })).json();

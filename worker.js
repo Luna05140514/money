@@ -372,12 +372,35 @@ async function sfcHist(code, us) {
     const d = await chart(sym, "5y"), D = [];
     if (d && d.timestamp) {const dq = d.indicators.quote[0], da = (d.indicators.adjclose && d.indicators.adjclose[0].adjclose) || [];
       d.timestamp.forEach((t, i) => {const o = dq.open[i], h = dq.high[i], l = dq.low[i], c = dq.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; if (!us && !(dq.volume[i] > 0) && h === l) return; const k = da[i] > 0 ? da[i] / c : 1; D.push([ymdOff(t, us ? -5 : 8), (o || c) * k, h * k, l * k, c * k, dq.volume[i] || 0])});}
+    if (!us) await twGapFill(D, code);
     out.d = D.slice(-600); out.since = W2[0][0]; out.sym = sym;
     return out;
   }
   throw new Error("no data");
 }
 // 個股回測查詢（Luna 2026-11-19）：2015/9 起的還原日 K，頁面自己算 3 個燈和回測
+// 台股：Yahoo 日線有時中間少一天（00685L 少了 2026-12-21），用 FinMind 近 90 天日資料補進去，價格照前一天的還原比例換算（Luna 2026-12-22）
+async function twGapFill(D, code, prec) {
+  if (!D.length) return D;
+  try {
+    const from = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+    const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code === "TWII" ? "TAIEX" : code}&start_date=${from}`)).json();
+    const F = (j.data || []).filter(x => x.close > 0).sort((a, b) => a.date < b.date ? -1 : 1);
+    if (!F.length) return D;
+    const have = new Set(D.map(x => x[0])), raw = {}; F.forEach(x => raw[x.date] = x.close);
+    const R = v => prec ? +v.toPrecision(6) : v;
+    let add = 0;
+    for (const x of F) {
+      if (have.has(x.date) || x.date < D[0][0]) continue;
+      // 還原比例：找最近一個兩邊都有的日子
+      let k = 1; for (let i = D.length - 1; i >= 0; i--) if (D[i][0] <= x.date && raw[D[i][0]]) {k = D[i][4] / raw[D[i][0]]; break}
+      if (x.date > D[D.length - 1][0] && !raw[D[D.length - 1][0]]) k = 1;
+      D.push([x.date, R(x.open * k), R(x.max * k), R(x.min * k), R(x.close * k), code === "TWII" ? (x.Trading_money || 0) : (x.Trading_Volume || 0)]); add++;
+    }
+    if (add) D.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  } catch (_) {}
+  return D;
+}
 async function sfcBtK(code, us) {
   const syms = code === "TWII" && !us ? ["^TWII"] : us ? [code] : [code + ".TW", code + ".TWO"];
   for (const sym of syms) {
@@ -387,7 +410,7 @@ async function sfcBtK(code, us) {
     d.timestamp.forEach((t, i) => {const o = dq.open[i], h = dq.high[i], l = dq.low[i], c = dq.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; if (!us && !(dq.volume[i] > 0) && h === l) return; const k = da[i] > 0 ? da[i] / c : 1; D.push([ymdOff(t, us ? -5 : 8), +((o || c) * k).toPrecision(6), +(h * k).toPrecision(6), +(l * k).toPrecision(6), +(c * k).toPrecision(6), dq.volume[i] || 0])});
     // Yahoo 舊資料有時沒做分割還原（0050 2014 年前差 4 倍）：台股一天最多漲跌 10%，開盤跳超過 1.6 倍就把之前的價格調成同一個基準（Luna 2026-11-21 加 20 年回測）
     if (!us) for (let i = D.length - 1; i > 0; i--) {const r = D[i][1] / D[i - 1][4]; if (r > 1.6 || r < 0.62) for (let j = 0; j < i; j++) for (let m = 1; m < 5; m++) D[j][m] = +(D[j][m] * r).toPrecision(6)}
-    if (D.length > 300) return { K: D, sym };
+    if (D.length > 300) {if (!us) await twGapFill(D, code, 1); return { K: D, sym };}
   }
   throw new Error("no data");
 }

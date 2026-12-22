@@ -799,7 +799,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M179</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M180</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1738,7 +1738,7 @@ function mxShow(){const el=$("fc-mx");if(!el)return;
   el.innerHTML=`<details${mxOpen?" open":""}><summary>月 MACD 死叉後再跌多少（3 張圖）</summary>${MX_D.map(([t,L,k])=>`<div class="mx-c">${mxNow(k,k==="tw"?"大盤現在":"費半現在")}${mxBars(t,L)}</div>`).join("")}<p class="muted">再跌＝死叉那個月收盤，到下次金叉前的最低價跌幾 %。離 0 軸遠＝死叉時 DIF 在收盤的 3% 以上（看完資料才定的門檻，次數少）。離 0 軸遠的死叉，台股每次都再跌 15% 以上。只是提醒，沒有算進回測。</p></details>`;
   el.hidden=false;el.querySelector("details").addEventListener("toggle",e=>{mxOpen=e.target.open})}
 let mxOpen=false;async function mxLoad(){if(!ON_CF||Date.now()-mxT<6e5){mxShow();return}mxT=Date.now();mxShow();
-  const [a,b]=await Promise.all([api("/api/sfcbt?c=TWII&v=3"),api("/api/sfcbt?us=%5ESOX&v=3")]);
+  const [a,b]=await Promise.all([api("/api/sfcbt?c=TWII&v=4"),api("/api/sfcbt?us=%5ESOX&v=4")]);
   if(a&&a.K){const K=a.K.slice();if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);mxS.tw=mxMacd(K)}if(b&&b.K)mxS.sx=mxMacd(b.K);mxShow()}
 
 /* 費半提醒（Luna 2026-12-21「把費半加入大盤回測」）：費半離一年高點跌幾 %，10% 留意、15% 防守、20% 很危險；只提醒，不算進回測 */
@@ -2539,7 +2539,7 @@ async function sfcLoad(){const el=$("sfc-body");if($("sfc-bt")&&!sfcBtBusy)$("sf
   if(!ON_CF){el.innerHTML='<p>個股回測要用你的網站（Cloudflare 版）打開才看得到。</p>';return}
   if(!sfcCode){el.innerHTML='<p class="dd-tn">輸入股票代號或名稱，按「預測」。</p>';return}
   const c=sfcCode,us=sfcUs,k=(us?"u:":"c:")+c;
-  if(!sfcD[k]){el.innerHTML=`<p class="muted">${esc(sfcName())} 資料載入中…</p>`;const d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=2`);
+  if(!sfcD[k]){el.innerHTML=`<p class="muted">${esc(sfcName())} 資料載入中…</p>`;const d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=3`);
     if(sfcCode!==c)return;if(!d||!d.w){el.innerHTML=`<p>抓不到 ${esc(c)} 的資料，請確認代號，或稍後按右上角「重新整理」。</p>`;return}sfcD[k]=d}
   sfcRender();
   if(!(sfcQ[k]&&sfcQ[k].t>Date.now()-6e4)){const q=await api(`/api/quote?${us?"us":"c"}=${encodeURIComponent(c)}`).catch(()=>null);if(q&&q[c]){sfcQ[k]={t:Date.now(),v:q[c]};if(sfcCode===c&&curPage()==="sfc")sfcRender()}}}
@@ -2580,9 +2580,9 @@ let twRunAll=null,twRunAllP=null,twRunNow=null,twRunNowP=null;
 /* 正二的「外資＋2 紅燈」看大盤的紅燈數（Luna 2026-11-23，回測比看自己好）：日期→大盤紅燈數 */let twCntAll=null,twCntNow=null,FC_IX2=null,FC_IXB=null,twAbvM=null,FC_BPX=null,twTchM=null,FC_TCH=false,FC_NOON=null;/* 買回一律盤中（Luna 2026-12-18）：當天最高碰到 20 日線就買回；碰到的價＝前 19 天收盤平均，買價取開盤和這個價較高的 */const FC_TCH_ALL=false,FC_NOON_ON=false; /* Luna 2026-12-18 看完 4 種組合比較：改回收盤站上 20 日線才買回、收盤賣出（盤中版程式留著不用） */const tchLv=(C,t)=>{let s=0;for(let j=t-19;j<t;j++)s+=C[j];return s/19};/* 正二盤中站上（Luna 2026-12-18）：大盤當天最高碰到 20 日線就算站上 */const twTouch=()=>{if(twTchM||!twCAll)return twTchM;const C=twCAll.map(r=>r[4]);twTchM=new Map();let s=0;C.forEach((c,t)=>{s+=c;if(t>=20)s-=C[t-20];if(t>=20)twTchM.set(twCAll[t][0],twCAll[t][2]>=s/20)});return twTchM};/* 正二加碼看大盤站回 20 日線（Luna 2026-11-23，回測比看自己好） */const twAbv=()=>{if(twAbvM||!twCAll)return twAbvM;const C=twCAll.map(r=>r[4]);twAbvM=new Map();let s=0;C.forEach((c,t)=>{s+=c;if(t>=20)s-=C[t-20];if(t>=19)twAbvM.set(twCAll[t][0],c>s/20)});return twAbvM};const twCntOf=(K,sig)=>new Map(K.map((r,t)=>[r[0],sig[t]?["W","B","P"].filter(k=>sig[t][k]==="R").length:null]).filter(x=>x[1]!=null));
 const twRunOf=(K,sig)=>{const m=new Map();for(let t=0,c=0;t<K.length;t++){const s=sig[t];c=s&&["W","B","P"].every(k=>s[k]==="R")?c+1:0;if(s)m.set(K[t][0],c)}return m};
 /* 正二提早減碼要費半也至少 2 個紅燈（Luna 2026-12-21，回測 backtest/正二改看費半紅燈/結果.md）：費半用台股那天之前最後一個美股交易日的 3 燈 */let soxCnt=null,soxCntP=null,FC_SXC=null;
-function soxCntGet(){if(soxCnt)return Promise.resolve(soxCnt);if(!soxCntP)soxCntP=(async()=>{const d=await api("/api/sfcbt?us=%5ESOX&v=3");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,()=>{});const D=[],N=[];d.K.forEach((r,t)=>{if(sig[t]){D.push(r[0]);N.push(["W","B","P"].filter(k=>sig[t][k]==="R").length)}});soxCnt={D,N};return soxCnt})().catch(()=>{soxCntP=null;return null});return soxCntP}
+function soxCntGet(){if(soxCnt)return Promise.resolve(soxCnt);if(!soxCntP)soxCntP=(async()=>{const d=await api("/api/sfcbt?us=%5ESOX&v=4");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,()=>{});const D=[],N=[];d.K.forEach((r,t)=>{if(sig[t]){D.push(r[0]);N.push(["W","B","P"].filter(k=>sig[t][k]==="R").length)}});soxCnt={D,N};return soxCnt})().catch(()=>{soxCntP=null;return null});return soxCntP}
 const soxN=d=>{if(!soxCnt)return null;const D=soxCnt.D;let lo=0,hi=D.length;while(lo<hi){const m=lo+hi>>1;if(D[m]<d)lo=m+1;else hi=m}return lo>0?soxCnt.N[lo-1]:null},soxOK=d=>(soxN(d)||0)>=2;
-function twRunAllGet(prog){if(twRunAll)return Promise.resolve(twRunAll);if(!twRunAllP)twRunAllP=(async()=>{const d=await api("/api/sfcbt?c=TWII&v=3");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,prog||(()=>{}));twRunAll=twRunOf(d.K,sig);twCntAll=twCntOf(d.K,sig);twCAll=d.K;return twRunAll})().catch(()=>{twRunAllP=null;return null});return twRunAllP}
+function twRunAllGet(prog){if(twRunAll)return Promise.resolve(twRunAll);if(!twRunAllP)twRunAllP=(async()=>{const d=await api("/api/sfcbt?c=TWII&v=4");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,prog||(()=>{}));twRunAll=twRunOf(d.K,sig);twCntAll=twCntOf(d.K,sig);twCAll=d.K;return twRunAll})().catch(()=>{twRunAllP=null;return null});return twRunAllP}
 function twRunNowGet(){if(twRunNow!=null)return Promise.resolve(twRunNow);if(!twRunNowP)twRunNowP=(async()=>{if(!fcK){const d=await api("/api/ixk?k=twii&v=1");if(!d||!d.kline)throw 0;fcK=d.kline}const sig=await fcBtSig(fcK,0,()=>{},false,fcK.length-140);const m=twRunOf(fcK,sig);twCntNow=twCntOf(fcK,sig);twRunNow=m.get(fcK[fcK.length-1][0])||0;return twRunNow})().catch(()=>{twRunNowP=null;return null});return twRunNowP}let FC_RN=[5,5,3]; // FC_R5：3 個都紅燈幾天才賣；加權正二用 3 天（Luna 2026-11-19），每次計算前設定
 // 加權正二的「大方向」一律用加權指數的燈號（Luna 2026-11-19：00685L 回測用大盤的大方向比較好）
 const FC_LEV=["00631L","00663L","00675L","00685L"];const SUMQ={};document.addEventListener("click",e=>{const b=e.target.closest("[data-sumq]");if(!b)return;e.stopPropagation();const h=SUMQ[b.dataset.sumq];if(!h)return;let box=$("gl-pop");if(!box){box=document.createElement("div");box.id="gl-pop";box.className="sg-pop";document.body.appendChild(box);box.addEventListener("click",e=>{if(e.target===box||e.target.closest(".sg-x"))box.hidden=true})}box.innerHTML=`<div class="sg-card gl-card" role="dialog" aria-label="總結論買賣條件"><button class="sg-x" aria-label="關閉">✕ 關閉</button><h2>總結論買賣條件</h2>${h}</div>`;box.hidden=false},true);let twWMap=null,twWP=null;
@@ -2672,7 +2672,7 @@ async function sfcNoon(K,dp,sig,lev,mk,prog){const n=K.length,cnt=s=>["W","B","P
     let m=null;if(lev||mk){const u=ti&&ti.get(K[t][0]);if(u==null||u<321)continue;const q=TK[u],TKm=TK.slice(0,u);TKm.push([q[0],q[1],q[2],q[3],q[3],q[5]]);const st=(await fcBtSig(TKm,0,()=>{},false,u))[u];if(!st)continue;if(lev)so.W=st.W;if(mk){const pr=FC_MK.get(TK[u-1][0])||0;m=["W","B","P"].every(x=>st[x]==="R")?pr+1:0}}
     M.set(K[t][0],{s:so,mk:m,px:lo /* 最保守：賣在當天最低價（Luna 2026-12-18） */})}return M}
 async function sfcBtRun(w){const x=btCtx(w||"sfc"),k=x.k,c=x.c,us=x.us,el=$(x.el);if(sfcBtBusy)return;sfcBtBusy=k;sfcBtAll=false;el.innerHTML=`<p class="sfc-btw">回測計算中…</p>`;
-  try{const d=await api(`/api/sfcbt?${us?"us":"c"}=${encodeURIComponent(c)}&v=3`);if(!d||!d.K||d.K.length<400)throw new Error("少");
+  try{const d=await api(`/api/sfcbt?${us?"us":"c"}=${encodeURIComponent(c)}&v=4`);if(!d||!d.K||d.K.length<400)throw new Error("少");
     // Yahoo 歷史常常還沒有今天：用頁面上的今天資料補（大盤用日 K，個股用即時報價）
     {const L=d.K[d.K.length-1][0],td=new Date(Date.now()+8*36e5),tds=td.toISOString().slice(0,10);let add=null;
       if(x.w==="fc"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>L)add=fcK[fcK.length-1].slice(0,6);
@@ -3474,7 +3474,7 @@ function predOf(d,last,lev){if(!d||!d.w||!d.w.length)return null;const wk=s=>{co
   return {m20,a20,dW,dB,dot:k>=4?"🟢":k>=2?"🟡":"🔴",k,nR:R.length,px,mu:FR.length?q(FR.map(x=>x[0]),.5):null,md:FR.length?q(FR.map(x=>x[1]),.5):null,u75:FR.length?q(FR.map(x=>x[0]),.75):null,d25:FR.length?q(FR.map(x=>x[1]),.25):null}}
 async function watchPredLoad(){if(!ON_CF)return;const g=watchGroups[watchTab];if(!g)return;
   const need=g.list.filter(c=>idxOf[c]&&!watchPredD[c]&&!watchPredBusy.has(c));if(!need.length)return;need.forEach(c=>watchPredBusy.add(c));
-  for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(async c=>{const us=!!idxOf[c][4],d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=2`);if(d&&d.w)watchPredD[c]={w:d.w.slice(-160),fw:d.fw,fw5:d.fw5,d:d.d};watchPredBusy.delete(c)}));if(curPage()==="watch"&&!watchEdit)watchRender()}}
+  for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(async c=>{const us=!!idxOf[c][4],d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=3`);if(d&&d.w)watchPredD[c]={w:d.w.slice(-160),fw:d.fw,fw5:d.fw5,d:d.d};watchPredBusy.delete(c)}));if(curPage()==="watch"&&!watchEdit)watchRender()}}
 const predLev=c=>!idxOf[c][4]&&FC_LEV.includes(c);
 
 function predBox(c,last){const p=predOf(watchPredD[c],last,predLev(c));if(!p)return `<span class="vals vbox vdet">${ON_CF?"資料載入中…":"預測價格要用你的網站（Cloudflare 版）打開才看得到。"}</span>`;

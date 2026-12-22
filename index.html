@@ -800,7 +800,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M188</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M189</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1755,16 +1755,20 @@ function rvCommon(s){const has=s&&s.crash&&s.t,md=d=>`${+d.slice(5,7)}/${+d.slic
 /* 每次大跌：賣出幾次、買回買錯幾次（Luna 2026-12-22「幫我把這個加入／之前用不到移除」）；買錯＝買回後下次賣出價比買回價低 */
 function rvWaves(){const R=sfcBtR["c:TWII"];if(!R||R.err)return null;const A=(FC_LD?R.Lb:R.L)[R.fi&&FC_FI?1:0][0][FC_LV],tr=A[A.length-1].rows[4][9]||[],W=[];let w=null;
   for(let i=0;i<tr.length;i++){const r=tr[i];if(!w){w={s:r[0],n:0,bad:0,last:null,end:null};W.push(w)}w.n++;w.last=[r[0],r[1],r[2],r[3]];if(!r[2])break;const nx=tr[i+1];if(nx&&nx[1]<r[3]){w.bad++;continue}if(nx){w.end=r[2];w=null}}return W}
+/* 同一次大跌合併（Luna 2026-12-22「每次大跌統整一次」）：賣出那天往前一年的最高點相同＝同一次大跌 */
+function rvGroups(W){if(!W||!twCAll)return null;const D=twCAll.map(r=>r[0]),C=twCAll.map(r=>r[4]),ix=d=>{let lo=0,hi=D.length-1;while(lo<hi){const m=lo+hi+1>>1;if(D[m]<=d)lo=m;else hi=m-1}return lo},G=[];
+  for(const w of W){const t=ix(w.s);let pk=Math.max(0,t-250);for(let i=pk;i<=t;i++)if(C[i]>=C[pk])pk=i;const g=G[G.length-1];if(g&&g.pk===pk){g.n+=w.n;g.bad+=w.bad;g.end=w.end}else G.push({pk,s:w.s,n:w.n,bad:w.bad,end:w.end})}
+  G.forEach(g=>{const e=g.end?ix(g.end):C.length-1;let m=C[g.pk];for(let i=g.pk;i<=e;i++)m=Math.min(m,C[i]);g.dd=(m/C[g.pk]-1)*100;g.pd=D[g.pk]});return G.filter((g,i)=>g.dd<=-20||(i===G.length-1&&!g.end))} /* 只列跌 20% 以上（Luna「不用這麼詳細」） */
 function rvShow(){const el=$("fc-rv");if(!el)return;el.hidden=false;const s=rvS,md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,y=d=>`${d.slice(0,4)}/${+d.slice(5,7)}/${+d.slice(8)}`,n=v=>Math.round(v).toLocaleString("zh-TW");
   let top="";
   if(!s)top=`<p class="muted">資料載入中…</p>`;
   else if(!s.crash)top=`<p class="rv-b">目前沒有大跌（離前高沒跌到 20%）。</p>`;
   else top=`<p class="rv-b"><b>目前位階</b></p><table class="rv-t"><tr><td style="text-align:left">大盤（${md(s.nowD)}）</td><td>${n(s.now)}</td></tr><tr><td style="text-align:left">前高（${y(s.pk)}）</td><td>${n(s.pkC)}<br>現在跌 ${Math.abs((s.now/s.pkC-1)*100).toFixed(1)}%</td></tr><tr><td style="text-align:left">這次最低（${md(s.tr)}）</td><td>${n(s.trC)}<br>現在高 ${((s.now/s.trC-1)*100).toFixed(1)}%</td></tr><tr><td style="text-align:left">20 日線</td><td>${n(s.m20)}<br>現在在${s.above?"上面":"下面"}</td></tr></table>`;
-  const W=rvWaves(),w=W&&W.length?W[W.length-1]:null,ym=d=>`${d.slice(0,4)}/${+d.slice(5,7)}`,rows=W?W.map((x,i)=>`<tr${i===W.length-1&&!x.end?' class="now"':""}><td>${ym(x.s)}${i===W.length-1&&!x.end?"（這一波）":""}</td><td>${x.n} 次</td><td>${x.bad} 次</td></tr>`).join(""):`<tr><td colspan="3">計算中…</td></tr>`,sum=W?(()=>{const c=[0,0,0,0];W.filter(x=>x.end).forEach(x=>c[Math.min(x.bad,3)]++);return `<p class="rv-b"><b>過去 ${W.filter(x=>x.end).length} 波</b></p><table class="rv-t"><tr><th>買回買錯</th><th>幾波</th></tr>${["0 次","1 次","2 次","3 次以上"].map((t,i)=>`<tr><td>${t}</td><td>${c[i]} 波</td></tr>`).join("")}${w&&!w.end?`<tr class="now"><td>這一波</td><td>已買錯 ${w.bad} 次</td></tr>`:""}</table>`})():"";
+  const W0=rvWaves(),w=W0&&W0.length?W0[W0.length-1]:null,W=rvGroups(W0),g0=W&&W.length?W[W.length-1]:null,ym=d=>`${d.slice(0,4)}/${+d.slice(5,7)}`,rows=W?W.map((x,i)=>`<tr${i===W.length-1&&!x.end?' class="now"':""}><td>${ym(x.pd)}${i===W.length-1&&!x.end?"<br>（這次）":""}</td><td>${x.dd.toFixed(0)}%</td><td>${x.n} 次</td><td>${x.bad} 次</td></tr>`).join(""):`<tr><td colspan="4">計算中…</td></tr>`,sum=W?(()=>{const c=[0,0,0,0],F=W.filter(x=>x.end);F.forEach(x=>c[Math.min(x.bad,3)]++);return `<p class="rv-b"><b>過去 ${F.length} 次大跌</b></p><table class="rv-t"><tr><th>買回買錯</th><th>幾次大跌</th></tr>${["0 次","1 次","2 次","3 次以上"].map((t,i)=>`<tr><td>${t}</td><td>${c[i]} 次</td></tr>`).join("")}${g0&&!g0.end?`<tr class="now"><td>這次</td><td>已買錯 ${g0.bad} 次</td></tr>`:""}</table>`})():"";
   const last=w&&w.last&&w.last[2]?`<p class="rv-b"><b>最近一次買回：${md(w.last[2])}　${n(w.last[3])}</b><br>前一次賣出 ${md(w.last[0])}　${n(w.last[1])}，買回${w.last[3]>=w.last[1]?"貴":"便宜"} ${Math.abs((w.last[3]/w.last[1]-1)*100).toFixed(1)}%</p>`:"";
   el.innerHTML=`<details${rvOpen?" open":""}><summary>賣出後買回，買錯幾次？</summary>${top}
-${last}${sum}<table class="rv-t"><tr><th>賣出那一波</th><th>賣出</th><th>買回買錯</th></tr>${rows}</table>
-<p class="muted">照大盤避險加碼法的賣出訊號分（2007 年起）：每次賣出，到買回後不再買錯算一波。買錯＝買回後，下一次賣出的價格比買回價低。只提醒，不改買賣規則。</p></details>`;
+${last}<table class="rv-t"><tr><th>大跌<br>（高點）</th><th>大盤<br>跌幅</th><th>賣出</th><th>買回<br>買錯</th></tr>${rows}</table>
+<p class="muted">照大盤避險加碼法的賣出訊號算（2007 年起）。只列大盤跌 20% 以上的大跌。同一次大跌＝賣出那天往前一年的最高點相同；跌幅＝從那個高點到最低跌多少。買錯＝買回後，下一次賣出的價格比買回價低。只提醒，不改買賣規則。</p></details>`;
   el.querySelector("details").addEventListener("toggle",e=>{rvOpen=e.target.open;if(rvOpen&&!sfcBtR["c:TWII"]&&!sfcBtBusy)sfcBtRun("fc")})}
 async function rvLoad(){if(!ON_CF)return;if(rvS&&Date.now()-rvT<6e5){rvShow();return}rvShow();
   await twRunAllGet();if(!twCAll||!twSigAll)return;rvT=Date.now();const K=twCAll.slice(),sig=twSigAll.slice();

@@ -800,7 +800,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M192</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M194</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1743,8 +1743,18 @@ function mxDrop(k,lv){const K=lv?mxS.lvK:mxS.twK,s=mxS[k],nm=lv?"00685L ":"台�
     const mc=K.filter(r=>r[0].slice(0,7)===m).pop();if(mc){let h2=null;K.filter(r=>r[0].slice(0,7)>m).forEach(r=>{if(!h2||r[4]>=h2[4])h2=r});const c=(last[4]/mc[4]-1)*100;
       t+=`<br>${k==="tw"?"大盤":"費半"}死叉後：從 ${+m.slice(5)} 月收盤 ${n(mc[4])} 起，${nm}${c<0?"已跌":"還漲"} ${Math.abs(c).toFixed(1)}%${h2?`，之後最高 ${n(h2[4])}（${dt(h2[0])}）`:""}`}}
   return `<p class="mx-dd">${t}</p>`}
+/* 台股＋00685L 並排一張表（Luna 2026-12-22「數據表格化、重點加顏色／大盤和正二放一起」） */
+function mxSt(K,lv,m){if(!K||K.length<260)return null;const last=K[K.length-1];let hi=null;K.slice(-250).forEach(r=>{if(!hi||r[4]>=hi[4])hi=r});const o={now:last[4],nowD:last[0],hi:hi[4],hiD:hi[0],dd:(last[4]/hi[4]-1)*100};
+  if(m){const mc=K.filter(r=>r[0].slice(0,7)===m).pop();if(mc){let h2=null;K.filter(r=>r[0].slice(0,7)>m).forEach(r=>{if(!h2||r[4]>=h2[4])h2=r});o.mc=mc[4];o.c=(last[4]/mc[4]-1)*100;if(h2){o.h2=h2[4];o.h2D=h2[0]}}}return o}
+function mxTable(){const A=mxS.twK,B=mxS.lvK;if(!A)return "";const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,nA=v=>Math.round(v).toLocaleString("zh-TW"),nB=v=>v.toFixed(2),pc=v=>`<b style="color:${v<0?"var(--down,#0a7d3c)":"var(--up,#c8102e)"}">${v<0?"跌":"漲"} ${Math.abs(v).toFixed(1)}%</b>`;
+  const cm=s=>{if(!s||!s.dead)return null;let m=s.since;if(m===s.mon){const ms=[...new Set(A.map(r=>r[0].slice(0,7)))];m=ms[ms.indexOf(m)-1]}return m};
+  const a=mxSt(A,0),b=mxSt(B,1),row=(t,x,y,c)=>`<tr${c?` class="${c}"`:""}><td style="text-align:left">${t}</td><td>${x}</td><td>${y}</td></tr>`;if(!a)return "";
+  let h=`<table class="rv-t mx-t"><tr><th></th><th>台股</th><th>00685L</th></tr>`+row(`現在（${md(a.nowD)}）`,`<b>${nA(a.now)}</b>`,b?`<b>${nB(b.now)}</b>`:"—")+row(`前高（${md(a.hiD)}）`,nA(a.hi),b?nB(b.hi):"—")+row("離前高",pc(a.dd),b?pc(b.dd):"—","now");
+  [["tw","大盤"],["sx","費半"]].forEach(([k,nm])=>{const s=mxS[k],m=cm(s);if(!m){h+=`<tr><td style="text-align:left">${nm}月 MACD</td><td colspan="2">🟢 沒有死叉</td></tr>`;return}
+    const x=mxSt(A,0,m),y=mxSt(B,1,m);h+=`<tr><td style="text-align:left">${nm}月 MACD</td><td colspan="2"><b class="up">🔴 死叉中（${+s.since.slice(5)} 月起）</b></td></tr>`+row(`${nm}死叉後<br><small>（${+m.slice(5)} 月收盤 → 現在）</small>`,x&&x.c!=null?pc(x.c):"—",y&&y.c!=null?pc(y.c):"—","now")+(x&&x.h2?row(`死叉後最高`,`${nA(x.h2)}<br><small>${md(x.h2D)}</small>`,y&&y.h2?`${nB(y.h2)}<br><small>${md(y.h2D)}</small>`:"—"):"")});
+  return h+`</table>`}
 function mxShow(){const el=$("fc-mx");if(!el)return;
-  el.innerHTML=`<details${mxOpen?" open":""}><summary>月 MACD 死叉後再跌多少（3 張圖）</summary>${MX_D.map(([t,L,k],i)=>`<div class="mx-c">${mxNow(k,k==="tw"?"大盤現在":"費半現在")}${mxDrop(k,i===2)}${mxBars(t,L)}</div>`).join("")}<p class="muted">再跌＝死叉那個月收盤，到下次金叉前的最低價跌幾 %。離 0 軸遠＝死叉時 DIF 在收盤的 3% 以上（看完資料才定的門檻，次數少）。離 0 軸遠的死叉，台股每次都再跌 15% 以上。只是提醒，沒有算進回測。</p></details>`;
+  el.innerHTML=`<details${mxOpen?" open":""}><summary>月 MACD 死叉後再跌多少（3 張圖）</summary>${mxTable()}${MX_D.map(([t,L,k],i)=>`<div class="mx-c">${mxNow(k,k==="tw"?"大盤現在":"費半現在")}${mxBars(t,L)}</div>`).join("")}<p class="muted">再跌＝死叉那個月收盤，到下次金叉前的最低價跌幾 %。離 0 軸遠＝死叉時 DIF 在收盤的 3% 以上（看完資料才定的門檻，次數少）。離 0 軸遠的死叉，台股每次都再跌 15% 以上。只是提醒，沒有算進回測。</p></details>`;
   el.hidden=false;el.querySelector("details").addEventListener("toggle",e=>{mxOpen=e.target.open})}
 /* 大跌後站回 20 日線：真反轉還是會再破底（Luna 2026-12-22「幫我加入系統／和目前位階／推薦」，backtest/站回20日線再跌共同訊號/結果.md、大跌後站回20日線第幾次反轉/結果.md）：只提醒，不改買賣規則 */
 const RV_H=[["2004",-24,8,8],["2008",-58,14,14],["2015",-26,4,4],["2020",-29,3,3],["2022",-32,7,7],["2025",-29,11,11]];

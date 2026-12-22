@@ -311,7 +311,7 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .zone-wrap .mk::after{content:"";display:block;width:3px;height:24px;background:var(--ink);border:1px solid var(--surface);margin:0 auto}
 .mcard .chart{margin-top:10px}
 .mcard .pctl{font-size:13px;color:var(--muted);margin-top:4px}
-.sox-p{margin:12px 0}.mx-p summary{font-size:20px;font-weight:700;cursor:pointer;padding:4px 0}.mx-c{margin:16px 0 8px;border-top:1px solid var(--line);padding-top:10px}.mx-h{font-size:19px;margin:6px 0}.mx-now{font-size:18px;font-weight:700;margin:4px 0}.mx-now small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.mx-lg{display:flex;gap:14px;font-size:15px}.mx-lg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}.mx-ch{width:100%;height:auto;display:block}.sox-h{font-size:21px;margin:0 0 6px;display:flex;gap:8px;align-items:center}.sox-v{font-size:19px;line-height:1.6;margin:0}.sox-t{font-size:18px;font-weight:700;margin:6px 0}
+.sox-p{margin:12px 0}.mx-p summary{font-size:20px;font-weight:700;cursor:pointer;padding:4px 0}.mx-c{margin:16px 0 8px;border-top:1px solid var(--line);padding-top:10px}.mx-h{font-size:19px;margin:6px 0}.mx-dd{font-size:17px;font-weight:700;margin:4px 0 8px;line-height:1.6}.mx-now{font-size:18px;font-weight:700;margin:4px 0}.mx-now small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.mx-lg{display:flex;gap:14px;font-size:15px}.mx-lg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}.mx-ch{width:100%;height:auto;display:block}.sox-h{font-size:21px;margin:0 0 6px;display:flex;gap:8px;align-items:center}.sox-v{font-size:19px;line-height:1.6;margin:0}.sox-t{font-size:18px;font-weight:700;margin:6px 0}
 .rv-t{width:100%;border-collapse:collapse;font-size:17px;margin:8px 0}.rv-t th,.rv-t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}.rv-t tr.now td{background:var(--gold-soft);font-weight:700}.rv-b{font-size:19px;line-height:1.6;margin:8px 0}.rv-s{font-size:19px;font-weight:700;background:var(--gold-soft);border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.55}
 .vhi{grid-column:1/-1;font-size:17px;color:var(--muted);line-height:1.5}
 .vhc{display:block;font-size:17px}
@@ -800,7 +800,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M189</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M192</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1023,7 +1023,6 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
   <section id="dd" class="page" hidden>
     <div class="bar"><button class="back" data-go="home">‹ 回首頁</button><span class="brand">賺大錢發發發</span><button class="reload" data-reload>↻ 重新整理</button></div>
     <h1>歷史跌幅</h1>
-    <div class="pg-tabs bt-sw" role="tablist"><button data-go="fc">大盤回測</button><button data-go="sfc">個股回測</button></div>
     <p class="lead">台股加權指數過去大跌的紀錄：跌多少、跌多久、多久漲回高點。</p>
     <div id="dd-body"><p class="muted">資料載入中…</p></div>
     <p class="src">資料來源：Yahoo Finance（加權指數日 K）。數字的版權屬於原提供者，本站只做整理和計算，僅供參考。</p>
@@ -1736,8 +1735,16 @@ function mxBars(t,L){const W=360,H=230,B=40,T=28,gap=14,n=L.length,nf=L.filter(x
   return `<h4 class="mx-h">${t}</h4><div class="mx-lg"><span><i style="background:var(--red)"></i>🔴 離 0 軸遠</span><span><i style="background:#e0a100"></i>🟡 離 0 軸近</span></div><svg viewBox="0 0 ${W} ${H}" class="mx-ch" role="img" aria-label="${t}">${g}</svg>`}
 function mxNow(k,nm){const s=mxS[k];if(!s)return `<p class="mx-now">${nm}：算不出來</p>`;const md=x=>`${x.slice(0,4)}/${+x.slice(5)}`;
   return `<p class="mx-now">${nm}：${s.dead?`🔴 死叉中（${md(s.since)} 起），${s.far?"離 0 軸遠":"離 0 軸近"}`:"🟢 沒有死叉"}<small>DIF 是收盤的 ${s.dif.toFixed(1)}%，${md(s.mon)} 還沒結束，月底收盤才確定</small></p>`}
+/* 台股現在離前高跌多少＋死叉後已跌多少（Luna 2026-12-22「幫我加台股目前跌多少／費半死叉後台股已在跌多少／高點也要」） */
+function mxDrop(k,lv){const K=lv?mxS.lvK:mxS.twK,s=mxS[k],nm=lv?"00685L ":"台股";if(!K||K.length<260)return "";const n=v=>lv?v.toFixed(2):Math.round(v).toLocaleString("zh-TW"),dt=x=>`${x.slice(0,4)}/${+x.slice(5,7)}/${+x.slice(8)}`,last=K[K.length-1];
+  let hi=null;K.slice(-250).forEach(r=>{if(!hi||r[4]>=hi[4])hi=r});const dd=(last[4]/hi[4]-1)*100;
+  let t=`${nm}現在 ${n(last[4])}，前高 ${n(hi[4])}（${dt(hi[0])}），已跌 ${Math.abs(dd).toFixed(1)}%`;
+  if(s&&s.dead){let m=s.since;if(m===s.mon){const ms=[...new Set(K.map(r=>r[0].slice(0,7)))];m=ms[ms.indexOf(m)-1]}
+    const mc=K.filter(r=>r[0].slice(0,7)===m).pop();if(mc){let h2=null;K.filter(r=>r[0].slice(0,7)>m).forEach(r=>{if(!h2||r[4]>=h2[4])h2=r});const c=(last[4]/mc[4]-1)*100;
+      t+=`<br>${k==="tw"?"大盤":"費半"}死叉後：從 ${+m.slice(5)} 月收盤 ${n(mc[4])} 起，${nm}${c<0?"已跌":"還漲"} ${Math.abs(c).toFixed(1)}%${h2?`，之後最高 ${n(h2[4])}（${dt(h2[0])}）`:""}`}}
+  return `<p class="mx-dd">${t}</p>`}
 function mxShow(){const el=$("fc-mx");if(!el)return;
-  el.innerHTML=`<details${mxOpen?" open":""}><summary>月 MACD 死叉後再跌多少（3 張圖）</summary>${MX_D.map(([t,L,k])=>`<div class="mx-c">${mxNow(k,k==="tw"?"大盤現在":"費半現在")}${mxBars(t,L)}</div>`).join("")}<p class="muted">再跌＝死叉那個月收盤，到下次金叉前的最低價跌幾 %。離 0 軸遠＝死叉時 DIF 在收盤的 3% 以上（看完資料才定的門檻，次數少）。離 0 軸遠的死叉，台股每次都再跌 15% 以上。只是提醒，沒有算進回測。</p></details>`;
+  el.innerHTML=`<details${mxOpen?" open":""}><summary>月 MACD 死叉後再跌多少（3 張圖）</summary>${MX_D.map(([t,L,k],i)=>`<div class="mx-c">${mxNow(k,k==="tw"?"大盤現在":"費半現在")}${mxDrop(k,i===2)}${mxBars(t,L)}</div>`).join("")}<p class="muted">再跌＝死叉那個月收盤，到下次金叉前的最低價跌幾 %。離 0 軸遠＝死叉時 DIF 在收盤的 3% 以上（看完資料才定的門檻，次數少）。離 0 軸遠的死叉，台股每次都再跌 15% 以上。只是提醒，沒有算進回測。</p></details>`;
   el.hidden=false;el.querySelector("details").addEventListener("toggle",e=>{mxOpen=e.target.open})}
 /* 大跌後站回 20 日線：真反轉還是會再破底（Luna 2026-12-22「幫我加入系統／和目前位階／推薦」，backtest/站回20日線再跌共同訊號/結果.md、大跌後站回20日線第幾次反轉/結果.md）：只提醒，不改買賣規則 */
 const RV_H=[["2004",-24,8,8],["2008",-58,14,14],["2015",-26,4,4],["2020",-29,3,3],["2022",-32,7,7],["2025",-29,11,11]];
@@ -1753,30 +1760,35 @@ function rvCommon(s){const has=s&&s.crash&&s.t,md=d=>`${+d.slice(5,7)}/${+d.slic
   return `<p class="rv-b"><b>又破底的共同點</b></p><table class="rv-t"><tr><th>站回那天</th><th>又破底<br>21 次</th><th>真反轉<br>6 次</th><th>${has?"最近一次<br>"+md(s.t):"最近一次"}</th></tr>${L.map(([t,a,b,v,bold])=>`<tr${bold?' class="now"':""}><td style="text-align:left">${t}</td><td>${a} 次</td><td>${b} 次</td><td>${yn(v)}</td></tr>`).join("")}</table>
 <p class="muted">21 次＝站回時已經從高點跌 10% 以上、後來又破底的次數。例外 3 次都在 2008 年（2/14、7/23、11/3），當時看起來和真的反轉一樣，所以這個方法也會漏掉。${has&&s.rb!=null?`最近一次站回離低點反彈 ${s.rb.toFixed(1)}%、離 5 日線 ${s.d5.toFixed(1)}%。`:""}</p>`}
 /* 每次大跌：賣出幾次、買回買錯幾次（Luna 2026-12-22「幫我把這個加入／之前用不到移除」）；買錯＝買回後下次賣出價比買回價低 */
-function rvWaves(){const R=sfcBtR["c:TWII"];if(!R||R.err)return null;const A=(FC_LD?R.Lb:R.L)[R.fi&&FC_FI?1:0][0][FC_LV],tr=A[A.length-1].rows[4][9]||[],W=[];let w=null;
+function rvWaves(key){const R=sfcBtR[key||"c:TWII"];if(!R||R.err)return null;const A=(FC_LD?R.Lb:R.L)[R.fi&&FC_FI?1:0][0][FC_LV],tr=A[A.length-1].rows[4][9]||[],W=[];let w=null;
   for(let i=0;i<tr.length;i++){const r=tr[i];if(!w){w={s:r[0],n:0,bad:0,last:null,end:null};W.push(w)}w.n++;w.last=[r[0],r[1],r[2],r[3]];if(!r[2])break;const nx=tr[i+1];if(nx&&nx[1]<r[3]){w.bad++;continue}if(nx){w.end=r[2];w=null}}return W}
 /* 同一次大跌合併（Luna 2026-12-22「每次大跌統整一次」）：賣出那天往前一年的最高點相同＝同一次大跌 */
-function rvGroups(W){if(!W||!twCAll)return null;const D=twCAll.map(r=>r[0]),C=twCAll.map(r=>r[4]),ix=d=>{let lo=0,hi=D.length-1;while(lo<hi){const m=lo+hi+1>>1;if(D[m]<=d)lo=m;else hi=m-1}return lo},G=[];
+function rvGroups(W){const G=rvGroups0(W);return G&&G.filter((g,i)=>g.dd<=-20||(i===G.length-1&&!g.end))}
+function rvGroups0(W){if(!W||!twCAll)return null;const D=twCAll.map(r=>r[0]),C=twCAll.map(r=>r[4]),ix=d=>{let lo=0,hi=D.length-1;while(lo<hi){const m=lo+hi+1>>1;if(D[m]<=d)lo=m;else hi=m-1}return lo},G=[];
   for(const w of W){const t=ix(w.s);let pk=Math.max(0,t-250);for(let i=pk;i<=t;i++)if(C[i]>=C[pk])pk=i;const g=G[G.length-1];if(g&&g.pk===pk){g.n+=w.n;g.bad+=w.bad;g.end=w.end}else G.push({pk,s:w.s,n:w.n,bad:w.bad,end:w.end})}
-  G.forEach(g=>{const e=g.end?ix(g.end):C.length-1;let m=C[g.pk];for(let i=g.pk;i<=e;i++)m=Math.min(m,C[i]);g.dd=(m/C[g.pk]-1)*100;g.pd=D[g.pk]});return G.filter((g,i)=>g.dd<=-20||(i===G.length-1&&!g.end))} /* 只列跌 20% 以上（Luna「不用這麼詳細」） */
+  G.forEach(g=>{const e=g.end?ix(g.end):C.length-1;let m=C[g.pk];for(let i=g.pk;i<=e;i++)m=Math.min(m,C[i]);g.dd=(m/C[g.pk]-1)*100;g.pd=D[g.pk]});return G}
+/* 00685L 的買錯次數，照大盤同一次大跌（同一個高點）合併（Luna 2026-12-22「大盤買錯數據能加入00685L」） */
+function rvLev(){const W=rvWaves("c:00685L");if(!W||!twCAll)return null;const G=rvGroups0(W),M={};G.forEach(g=>{M[g.pk]=g});return M} /* 只列跌 20% 以上（Luna「不用這麼詳細」） */
 function rvShow(){const el=$("fc-rv");if(!el)return;el.hidden=false;const s=rvS,md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,y=d=>`${d.slice(0,4)}/${+d.slice(5,7)}/${+d.slice(8)}`,n=v=>Math.round(v).toLocaleString("zh-TW");
   let top="";
   if(!s)top=`<p class="muted">資料載入中…</p>`;
   else if(!s.crash)top=`<p class="rv-b">目前沒有大跌（離前高沒跌到 20%）。</p>`;
   else top=`<p class="rv-b"><b>目前位階</b></p><table class="rv-t"><tr><td style="text-align:left">大盤（${md(s.nowD)}）</td><td>${n(s.now)}</td></tr><tr><td style="text-align:left">前高（${y(s.pk)}）</td><td>${n(s.pkC)}<br>現在跌 ${Math.abs((s.now/s.pkC-1)*100).toFixed(1)}%</td></tr><tr><td style="text-align:left">這次最低（${md(s.tr)}）</td><td>${n(s.trC)}<br>現在高 ${((s.now/s.trC-1)*100).toFixed(1)}%</td></tr><tr><td style="text-align:left">20 日線</td><td>${n(s.m20)}<br>現在在${s.above?"上面":"下面"}</td></tr></table>`;
-  const W0=rvWaves(),w=W0&&W0.length?W0[W0.length-1]:null,W=rvGroups(W0),g0=W&&W.length?W[W.length-1]:null,ym=d=>`${d.slice(0,4)}/${+d.slice(5,7)}`,rows=W?W.map((x,i)=>`<tr${i===W.length-1&&!x.end?' class="now"':""}><td>${ym(x.pd)}${i===W.length-1&&!x.end?"<br>（這次）":""}</td><td>${x.dd.toFixed(0)}%</td><td>${x.n} 次</td><td>${x.bad} 次</td></tr>`).join(""):`<tr><td colspan="4">計算中…</td></tr>`,sum=W?(()=>{const c=[0,0,0,0],F=W.filter(x=>x.end);F.forEach(x=>c[Math.min(x.bad,3)]++);return `<p class="rv-b"><b>過去 ${F.length} 次大跌</b></p><table class="rv-t"><tr><th>買回買錯</th><th>幾次大跌</th></tr>${["0 次","1 次","2 次","3 次以上"].map((t,i)=>`<tr><td>${t}</td><td>${c[i]} 次</td></tr>`).join("")}${g0&&!g0.end?`<tr class="now"><td>這次</td><td>已買錯 ${g0.bad} 次</td></tr>`:""}</table>`})():"";
+  const W0=rvWaves(),w=W0&&W0.length?W0[W0.length-1]:null,W=rvGroups(W0),g0=W&&W.length?W[W.length-1]:null,ym=d=>`${d.slice(0,4)}/${+d.slice(5,7)}`,LV=rvLev(),lv=x=>{if(!LV)return `<td colspan="2">${rvLvBusy?"計算中…":"—"}</td>`;const g=LV[x.pk];return x.pd<"2017-01"?`<td colspan="2">還沒上市</td>`:g?`<td>${g.n}</td><td>${g.bad}</td>`:`<td>0</td><td>0</td>`},rows=W?W.map((x,i)=>`<tr${i===W.length-1&&!x.end?' class="now"':""}><td>${ym(x.pd)}${i===W.length-1&&!x.end?"<br>（這次）":""}</td><td>${x.dd.toFixed(0)}%</td><td>${x.n}</td><td>${x.bad}</td>${lv(x)}</tr>`).join(""):`<tr><td colspan="6">計算中…</td></tr>`,sum=W?(()=>{const c=[0,0,0,0],F=W.filter(x=>x.end);F.forEach(x=>c[Math.min(x.bad,3)]++);return `<p class="rv-b"><b>過去 ${F.length} 次大跌</b></p><table class="rv-t"><tr><th>買回買錯</th><th>幾次大跌</th></tr>${["0 次","1 次","2 次","3 次以上"].map((t,i)=>`<tr><td>${t}</td><td>${c[i]} 次</td></tr>`).join("")}${g0&&!g0.end?`<tr class="now"><td>這次</td><td>已買錯 ${g0.bad} 次</td></tr>`:""}</table>`})():"";
   const last=w&&w.last&&w.last[2]?`<p class="rv-b"><b>最近一次買回：${md(w.last[2])}　${n(w.last[3])}</b><br>前一次賣出 ${md(w.last[0])}　${n(w.last[1])}，買回${w.last[3]>=w.last[1]?"貴":"便宜"} ${Math.abs((w.last[3]/w.last[1]-1)*100).toFixed(1)}%</p>`:"";
   el.innerHTML=`<details${rvOpen?" open":""}><summary>賣出後買回，買錯幾次？</summary>${top}
-${last}<table class="rv-t"><tr><th>大跌<br>（高點）</th><th>大盤<br>跌幅</th><th>賣出</th><th>買回<br>買錯</th></tr>${rows}</table>
-<p class="muted">照大盤避險加碼法的賣出訊號算（2007 年起）。只列大盤跌 20% 以上的大跌。同一次大跌＝賣出那天往前一年的最高點相同；跌幅＝從那個高點到最低跌多少。買錯＝買回後，下一次賣出的價格比買回價低。只提醒，不改買賣規則。</p></details>`;
-  el.querySelector("details").addEventListener("toggle",e=>{rvOpen=e.target.open;if(rvOpen&&!sfcBtR["c:TWII"]&&!sfcBtBusy)sfcBtRun("fc")})}
+${last}<table class="rv-t"><tr><th rowspan="2">大跌<br>（高點）</th><th rowspan="2">大盤<br>跌幅</th><th colspan="2">大盤</th><th colspan="2">00685L</th></tr><tr><th>賣出</th><th>買錯</th><th>賣出</th><th>買錯</th></tr>${rows}</table>
+<p class="muted">大盤、00685L 各照自己的避險加碼法賣出訊號算（大盤 2007 年起，00685L 2017 年上市起），單位是次。只列大盤跌 20% 以上的大跌。同一次大跌＝賣出那天往前一年的最高點相同；跌幅＝從那個高點到最低跌多少。買錯＝買回後，下一次賣出的價格比買回價低。只提醒，不改買賣規則。</p></details>`;
+  el.querySelector("details").addEventListener("toggle",e=>{rvOpen=e.target.open;if(rvOpen)rvRunAll()})}
+let rvLvBusy=false;async function rvRunAll(){if(!sfcBtR["c:TWII"]&&!sfcBtBusy)await sfcBtRun("fc");if(sfcBtR["c:00685L"]||sfcBtBusy||rvLvBusy)return;rvLvBusy=true;rvShow();
+  const c0=sfcCode,u0=sfcUs,el=$("sfc-bt"),h0=el?el.innerHTML:"";try{sfcCode="00685L";sfcUs=false;await sfcBtRun("sfc")}finally{sfcCode=c0;sfcUs=u0;if(el)el.innerHTML=h0;if(sfcBtR[btCtx("sfc").k]&&btCtx("sfc").k!=="c:00685L")sfcBtShow("sfc");rvLvBusy=false;rvShow()}}
 async function rvLoad(){if(!ON_CF)return;if(rvS&&Date.now()-rvT<6e5){rvShow();return}rvShow();
   await twRunAllGet();if(!twCAll||!twSigAll)return;rvT=Date.now();const K=twCAll.slice(),sig=twSigAll.slice();
   if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);
   rvS=rvCalc(K,sig);rvShow()}
 let mxOpen=false;async function mxLoad(){if(!ON_CF||Date.now()-mxT<6e5){mxShow();return}mxT=Date.now();mxShow();
-  const [a,b]=await Promise.all([api("/api/sfcbt?c=TWII&v=4"),api("/api/sfcbt?us=%5ESOX&v=4")]);
-  if(a&&a.K){const K=a.K.slice();if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);mxS.tw=mxMacd(K)}if(b&&b.K)mxS.sx=mxMacd(b.K);mxShow()}
+  const [a,b,e]=await Promise.all([api("/api/sfcbt?c=TWII&v=4"),api("/api/sfcbt?us=%5ESOX&v=4"),api("/api/sfcbt?c=00685L&v=4")]);if(e&&e.K)mxS.lvK=e.K;
+  if(a&&a.K){const K=a.K.slice();if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);mxS.tw=mxMacd(K);mxS.twK=K}if(b&&b.K)mxS.sx=mxMacd(b.K);mxShow()}
 
 /* 費半提醒（Luna 2026-12-21「把費半加入大盤回測」）：費半離一年高點跌幾 %，10% 留意、15% 防守、20% 很危險；只提醒，不算進回測 */
 let soxT=0;async function soxLoad(){const el=$("fc-sox");if(!el||!ON_CF||Date.now()-soxT<6e5)return;const d=await api("/api/ixk?k=%5ESOX&v=1");const k=d&&d.kline;if(!k||k.length<30)return;soxT=Date.now();

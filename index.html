@@ -800,7 +800,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M200</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M201</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -2737,7 +2737,7 @@ async function sfcNoon(K,dp,sig,lev,mk,prog){const n=K.length,cnt=s=>["W","B","P
     let m=null;if(lev||mk){const u=ti&&ti.get(K[t][0]);if(u==null||u<321)continue;const q=TK[u],TKm=TK.slice(0,u);TKm.push([q[0],q[1],q[2],q[3],q[3],q[5]]);const st=(await fcBtSig(TKm,0,()=>{},false,u))[u];if(!st)continue;if(lev)so.W=st.W;if(mk){const pr=FC_MK.get(TK[u-1][0])||0;m=["W","B","P"].every(x=>st[x]==="R")?pr+1:0}}
     M.set(K[t][0],{s:so,mk:m,px:lo /* 最保守：賣在當天最低價（Luna 2026-12-18） */})}return M}
 async function sfcBtRun(w){const x=btCtx(w||"sfc"),k=x.k,c=x.c,us=x.us,el=$(x.el);if(sfcBtBusy)return;sfcBtBusy=k;sfcBtAll=false;el.innerHTML=`<p class="sfc-btw">回測計算中…</p>`;
-  try{const d=await api(`/api/sfcbt?${us?"us":"c"}=${encodeURIComponent(c)}&v=4`);if(!d||!d.K||d.K.length<400)throw new Error("少");
+  try{const d=await api(`/api/sfcbt?${us?"us":"c"}=${encodeURIComponent(c)}&v=1223`);if(!d||!d.K||d.K.length<400)throw new Error("少");
     // Yahoo 歷史常常還沒有今天：用頁面上的今天資料補（大盤用日 K，個股用即時報價）
     {const L=d.K[d.K.length-1][0],td=new Date(Date.now()+8*36e5),tds=td.toISOString().slice(0,10);let add=null;
       if(x.w==="fc"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>L)add=fcK[fcK.length-1].slice(0,6);

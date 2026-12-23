@@ -384,8 +384,15 @@ async function twGapFill(D, code, prec) {
   if (!D.length) return D;
   try {
     const from = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-    const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code === "TWII" ? "TAIEX" : code}&start_date=${from}`)).json();
-    const F = (j.data || []).filter(x => x.close > 0).sort((a, b) => a.date < b.date ? -1 : 1);
+    let F = [];
+    try {const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code === "TWII" ? "TAIEX" : code}&start_date=${from}`)).json();
+      F = (j.data || []).filter(x => x.close > 0);} catch (_) {}
+    // FinMind 抓不到（Cloudflare 上常被限流）時，改用證交所每月日成交資料補（Luna 2026-12-23：線上 00685L 還是少 12/21、12/22）
+    if (code !== "TWII") {const now = new Date(Date.now() + 8 * 36e5);
+      if (!F.length) {const have0 = new Set(F.map(x => x.date)), ms = [];for (let i = 1; i >= 0; i--) {const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); ms.push(d.toISOString().slice(0, 7).replace("-", "") + "01")}
+        for (const m of ms) {try {const t = await (await get(`https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date=${m}&stockNo=${code}`, {headers: {Referer: "https://www.twse.com.tw/"}})).json();
+          (t.data || []).forEach(r => {const [y, mo, dd] = r[0].split("/"), date = `${+y + 1911}-${mo}-${dd}`, n = v => +String(v).replace(/,/g, "");if (have0.has(date) || !(n(r[6]) > 0)) return;F.push({date, open: n(r[3]), max: n(r[4]), min: n(r[5]), close: n(r[6]), Trading_Volume: n(r[1])})})} catch (_) {}}}}
+    F.sort((a, b) => a.date < b.date ? -1 : 1);
     if (!F.length) return D;
     const have = new Set(D.map(x => x[0])), raw = {}; F.forEach(x => raw[x.date] = x.close);
     const R = v => prec ? +v.toPrecision(6) : v;

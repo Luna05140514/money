@@ -800,7 +800,7 @@ button.wrow{border-left:0;border-right:0;border-bottom:0;cursor:pointer}
 
 <div class="wrap">
   <section id="home">
-    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M199</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
+    <div class="bar home-bar"><span class="hver" id="ver">版本 <span id="ver-n">M200</span></span><button class="reload" data-reload>↻ 重新整理</button></div>
     <header class="hero">
       <div class="hmrow"><button class="twii-bar twii-home" id="home-twii" data-twt="1" hidden></button><div class="hmode" id="home-mode" role="group" aria-label="切換簡易版或專業版"><button data-hm="simple">簡易版</button><button data-hm="full">專業版</button></div></div>
       <h1>賺大錢發發發</h1>
@@ -1799,7 +1799,7 @@ async function rvLoad(){if(!ON_CF)return;if(rvS&&Date.now()-rvT<6e5){rvShow();re
   if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);
   rvS=rvCalc(K,sig);rvShow()}
 let mxOpen=false;async function mxLoad(){if(!ON_CF||Date.now()-mxT<6e5){mxShow();return}mxT=Date.now();mxShow();
-  const [a,b,e]=await Promise.all([api("/api/sfcbt?c=TWII&v=5"),api("/api/sfcbt?us=%5ESOX&v=5"),api("/api/sfcbt?c=00685L&v=5")]);if(e&&e.K)mxS.lvK=e.K;
+  const [a,b,e]=await Promise.all([api("/api/sfcbt?c=TWII&v=1223"),api("/api/sfcbt?us=%5ESOX&v=1223"),api("/api/sfcbt?c=00685L&v=1223")]);if(e&&e.K)mxS.lvK=e.K;
   if(a&&a.K){const K=a.K.slice();if(typeof fcK!=="undefined"&&fcK&&fcK.length&&fcK[fcK.length-1][0]>K[K.length-1][0])K.push(fcK[fcK.length-1]);mxS.tw=mxMacd(K);mxS.twK=K}if(b&&b.K)mxS.sx=mxMacd(b.K);mxShow()}
 
 /* 費半提醒（Luna 2026-12-21「把費半加入大盤回測」）：費半離一年高點跌幾 %，10% 留意、15% 防守、20% 很危險；只提醒，不算進回測 */
@@ -2600,7 +2600,7 @@ async function sfcLoad(){const el=$("sfc-body");if($("sfc-bt")&&!sfcBtBusy)$("sf
   if(!ON_CF){el.innerHTML='<p>個股回測要用你的網站（Cloudflare 版）打開才看得到。</p>';return}
   if(!sfcCode){el.innerHTML='<p class="dd-tn">輸入股票代號或名稱，按「預測」。</p>';return}
   const c=sfcCode,us=sfcUs,k=(us?"u:":"c:")+c;
-  if(!sfcD[k]){el.innerHTML=`<p class="muted">${esc(sfcName())} 資料載入中…</p>`;const d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=3`);
+  if(!sfcD[k]){el.innerHTML=`<p class="muted">${esc(sfcName())} 資料載入中…</p>`;const d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=1224`);
     if(sfcCode!==c)return;if(!d||!d.w){el.innerHTML=`<p>抓不到 ${esc(c)} 的資料，請確認代號，或稍後按右上角「重新整理」。</p>`;return}sfcD[k]=d}
   sfcRender();
   if(!(sfcQ[k]&&sfcQ[k].t>Date.now()-6e4)){const q=await api(`/api/quote?${us?"us":"c"}=${encodeURIComponent(c)}`).catch(()=>null);if(q&&q[c]){sfcQ[k]={t:Date.now(),v:q[c]};if(sfcCode===c&&curPage()==="sfc")sfcRender()}}}
@@ -2644,9 +2644,9 @@ let twRunAll=null,twRunAllP=null,twRunNow=null,twRunNowP=null;
 /* 正二加碼看大盤站回 20 日線（Luna 2026-11-23，回測比看自己好） */const rvMap=K=>{if(!twCntAll)return null;const C=K.map(r=>r[4]),G=rvGate(C,t=>twCntAll.get(K[t][0])||0),m=new Map();let s=0;C.forEach((c,t)=>{s+=c;if(t>=20)s-=C[t-20];if(t>=19)m.set(K[t][0],c>s/20&&G[t].ok)});return m};const twAbv=()=>{if(twAbvM||!twCAll)return twAbvM;const C=twCAll.map(r=>r[4]),G=rvGate(C,t=>twCntAll&&twCntAll.get(twCAll[t][0])||0);twAbvM=new Map();let s=0;C.forEach((c,t)=>{s+=c;if(t>=20)s-=C[t-20];if(t>=19)twAbvM.set(twCAll[t][0],c>s/20&&G[t].ok)});return twAbvM};const twCntOf=(K,sig)=>new Map(K.map((r,t)=>[r[0],sig[t]?["W","B","P"].filter(k=>sig[t][k]==="R").length:null]).filter(x=>x[1]!=null));
 const twRunOf=(K,sig)=>{const m=new Map();for(let t=0,c=0;t<K.length;t++){const s=sig[t];c=s&&["W","B","P"].every(k=>s[k]==="R")?c+1:0;if(s)m.set(K[t][0],c)}return m};
 /* 正二提早減碼要費半也至少 2 個紅燈（Luna 2026-12-21，回測 backtest/正二改看費半紅燈/結果.md）：費半用台股那天之前最後一個美股交易日的 3 燈 */let soxCnt=null,soxCntP=null,FC_SXC=null;
-function soxCntGet(){if(soxCnt)return Promise.resolve(soxCnt);if(!soxCntP)soxCntP=(async()=>{const d=await api("/api/sfcbt?us=%5ESOX&v=5");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,()=>{});const D=[],N=[];d.K.forEach((r,t)=>{if(sig[t]){D.push(r[0]);N.push(["W","B","P"].filter(k=>sig[t][k]==="R").length)}});soxCnt={D,N};return soxCnt})().catch(()=>{soxCntP=null;return null});return soxCntP}
+function soxCntGet(){if(soxCnt)return Promise.resolve(soxCnt);if(!soxCntP)soxCntP=(async()=>{const d=await api("/api/sfcbt?us=%5ESOX&v=1223");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,()=>{});const D=[],N=[];d.K.forEach((r,t)=>{if(sig[t]){D.push(r[0]);N.push(["W","B","P"].filter(k=>sig[t][k]==="R").length)}});soxCnt={D,N};return soxCnt})().catch(()=>{soxCntP=null;return null});return soxCntP}
 const soxN=d=>{if(!soxCnt)return null;const D=soxCnt.D;let lo=0,hi=D.length;while(lo<hi){const m=lo+hi>>1;if(D[m]<d)lo=m+1;else hi=m}return lo>0?soxCnt.N[lo-1]:null},soxOK=d=>(soxN(d)||0)>=2;
-let twSigAll=null;function twRunAllGet(prog){if(twRunAll)return Promise.resolve(twRunAll);if(!twRunAllP)twRunAllP=(async()=>{const d=await api("/api/sfcbt?c=TWII&v=5");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,prog||(()=>{}));twRunAll=twRunOf(d.K,sig);twCntAll=twCntOf(d.K,sig);twCAll=d.K;twSigAll=sig;return twRunAll})().catch(()=>{twRunAllP=null;return null});return twRunAllP}
+let twSigAll=null;function twRunAllGet(prog){if(twRunAll)return Promise.resolve(twRunAll);if(!twRunAllP)twRunAllP=(async()=>{const d=await api("/api/sfcbt?c=TWII&v=1223");if(!d||!d.K)throw 0;const sig=await fcBtSig(d.K,0,prog||(()=>{}));twRunAll=twRunOf(d.K,sig);twCntAll=twCntOf(d.K,sig);twCAll=d.K;twSigAll=sig;return twRunAll})().catch(()=>{twRunAllP=null;return null});return twRunAllP}
 function twRunNowGet(){if(twRunNow!=null)return Promise.resolve(twRunNow);if(!twRunNowP)twRunNowP=(async()=>{if(!fcK){const d=await api("/api/ixk?k=twii&v=1");if(!d||!d.kline)throw 0;fcK=d.kline}const sig=await fcBtSig(fcK,0,()=>{},false,fcK.length-140);const m=twRunOf(fcK,sig);twCntNow=twCntOf(fcK,sig);twRunNow=m.get(fcK[fcK.length-1][0])||0;return twRunNow})().catch(()=>{twRunNowP=null;return null});return twRunNowP}let FC_RN=[5,5,3]; // FC_R5：3 個都紅燈幾天才賣；加權正二用 3 天（Luna 2026-11-19），每次計算前設定
 // 加權正二的「大方向」一律用加權指數的燈號（Luna 2026-11-19：00685L 回測用大盤的大方向比較好）
 const FC_LEV=["00631L","00663L","00675L","00685L"];const SUMQ={};document.addEventListener("click",e=>{const b=e.target.closest("[data-sumq]");if(!b)return;e.stopPropagation();const h=SUMQ[b.dataset.sumq];if(!h)return;let box=$("gl-pop");if(!box){box=document.createElement("div");box.id="gl-pop";box.className="sg-pop";document.body.appendChild(box);box.addEventListener("click",e=>{if(e.target===box||e.target.closest(".sg-x"))box.hidden=true})}box.innerHTML=`<div class="sg-card gl-card" role="dialog" aria-label="總結論買賣條件"><button class="sg-x" aria-label="關閉">✕ 關閉</button><h2>總結論買賣條件</h2>${h}</div>`;box.hidden=false},true);let twWMap=null,twWP=null;
@@ -3540,7 +3540,7 @@ function predOf(d,last,lev){if(!d||!d.w||!d.w.length)return null;const wk=s=>{co
   return {m20,a20,dW,dB,dot:k>=4?"🟢":k>=2?"🟡":"🔴",k,nR:R.length,px,mu:FR.length?q(FR.map(x=>x[0]),.5):null,md:FR.length?q(FR.map(x=>x[1]),.5):null,u75:FR.length?q(FR.map(x=>x[0]),.75):null,d25:FR.length?q(FR.map(x=>x[1]),.25):null}}
 async function watchPredLoad(){if(!ON_CF)return;const g=watchGroups[watchTab];if(!g)return;
   const need=g.list.filter(c=>idxOf[c]&&!watchPredD[c]&&!watchPredBusy.has(c));if(!need.length)return;need.forEach(c=>watchPredBusy.add(c));
-  for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(async c=>{const us=!!idxOf[c][4],d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=3`);if(d&&d.w)watchPredD[c]={w:d.w.slice(-160),fw:d.fw,fw5:d.fw5,d:d.d};watchPredBusy.delete(c)}));if(curPage()==="watch"&&!watchEdit)watchRender()}}
+  for(let i=0;i<need.length;i+=4){await Promise.all(need.slice(i,i+4).map(async c=>{const us=!!idxOf[c][4],d=await api(`/api/sfc?${us?"us":"c"}=${encodeURIComponent(c)}&v=1224`);if(d&&d.w)watchPredD[c]={w:d.w.slice(-160),fw:d.fw,fw5:d.fw5,d:d.d};watchPredBusy.delete(c)}));if(curPage()==="watch"&&!watchEdit)watchRender()}}
 const predLev=c=>!idxOf[c][4]&&FC_LEV.includes(c);
 
 function predBox(c,last){const p=predOf(watchPredD[c],last,predLev(c));if(!p)return `<span class="vals vbox vdet">${ON_CF?"資料載入中…":"預測價格要用你的網站（Cloudflare 版）打開才看得到。"}</span>`;

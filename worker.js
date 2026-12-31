@@ -359,19 +359,19 @@ function fcStats(W, from) {
   return { w: W.slice(-320).map(x => [x[0], x[3], x[2], x[4] || 0]), st, fw, fw5 }; // [日期, 收盤, 最低, 成交量]（紅綠燈的回測不破、量縮用，Luna 2026-11-19）
 }
 // 個股預測（Luna 2026-11-19）：自己輸入代號；週 K 從上市到現在（還原權息），日 K 近 600 天給溫老師 4 項
-async function sfcHist(code, us) {
+async function sfcHist(code, us, raw) { // raw：不含配息，只做分割還原（TSMX，Luna 2026-12-30「要改」）
   const syms = us ? [code] : [code + ".TW", code + ".TWO"];
   for (const sym of syms) {
     let r = null;
     for (const host of ["query1", "query2"]) {try {const j = await (await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?period1=0&period2=${Math.floor(Date.now()/1000)}&interval=1wk`, { headers: { "User-Agent": UA } })).json(); r = j.chart && j.chart.result && j.chart.result[0]; if (r && (r.timestamp || []).length) break} catch (_) {}}
     if (!r || !(r.timestamp || []).length) continue;
     const adj = (r.indicators.adjclose && r.indicators.adjclose[0].adjclose) || [], q = r.indicators.quote[0], W = [];
-    r.timestamp.forEach((t, i) => {const h = q.high[i], l = q.low[i], c = q.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; const k = adj[i] > 0 ? adj[i] / c : 1; W.push([new Date((t + 8 * 3600) * 1000).toISOString().slice(0, 10), h * k, l * k, c * k, q.volume[i] || 0])});
+    r.timestamp.forEach((t, i) => {const h = q.high[i], l = q.low[i], c = q.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; const k = !raw && adj[i] > 0 ? adj[i] / c : 1; W.push([new Date((t + 8 * 3600) * 1000).toISOString().slice(0, 10), h * k, l * k, c * k, q.volume[i] || 0])});
     const W2 = wkDedupe(W); if (W2.length < 30) continue;
     const out = fcStats(W2, "2001");
     const d = await chart(sym, "5y"), D = [];
     if (d && d.timestamp) {const dq = d.indicators.quote[0], da = (d.indicators.adjclose && d.indicators.adjclose[0].adjclose) || [];
-      d.timestamp.forEach((t, i) => {const o = dq.open[i], h = dq.high[i], l = dq.low[i], c = dq.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; if (!us && !(dq.volume[i] > 0) && h === l) return; const k = da[i] > 0 ? da[i] / c : 1; D.push([ymdOff(t, us ? -5 : 8), (o || c) * k, h * k, l * k, c * k, dq.volume[i] || 0])});}
+      d.timestamp.forEach((t, i) => {const o = dq.open[i], h = dq.high[i], l = dq.low[i], c = dq.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; if (!us && !(dq.volume[i] > 0) && h === l) return; const k = !raw && da[i] > 0 ? da[i] / c : 1; D.push([ymdOff(t, us ? -5 : 8), (o || c) * k, h * k, l * k, c * k, dq.volume[i] || 0])});}
     if (!us) await twGapFill(D, code);
     out.d = D.slice(-600); out.since = W2[0][0]; out.sym = sym;
     return out;
@@ -408,13 +408,13 @@ async function twGapFill(D, code, prec) {
   } catch (_) {}
   return D;
 }
-async function sfcBtK(code, us) {
+async function sfcBtK(code, us, raw) {
   const syms = code === "TWII" && !us ? ["^TWII"] : us ? [code] : [code + ".TW", code + ".TWO"];
   for (const sym of syms) {
     const d = await chart(sym, Math.floor(Date.UTC(2004, 0, 1) / 1000)), D = []; // 20 年回測（Luna 2026-11-21）
     if (!d || !d.timestamp) continue;
     const dq = d.indicators.quote[0], da = (d.indicators.adjclose && d.indicators.adjclose[0].adjclose) || [];
-    d.timestamp.forEach((t, i) => {const o = dq.open[i], h = dq.high[i], l = dq.low[i], c = dq.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; if (!us && !(dq.volume[i] > 0) && h === l) return; const k = da[i] > 0 ? da[i] / c : 1; D.push([ymdOff(t, us ? -5 : 8), +((o || c) * k).toPrecision(6), +(h * k).toPrecision(6), +(l * k).toPrecision(6), +(c * k).toPrecision(6), dq.volume[i] || 0])});
+    d.timestamp.forEach((t, i) => {const o = dq.open[i], h = dq.high[i], l = dq.low[i], c = dq.close[i]; if (h == null || l == null || c == null || !(l > 0)) return; if (!us && !(dq.volume[i] > 0) && h === l) return; const k = !raw && da[i] > 0 ? da[i] / c : 1; D.push([ymdOff(t, us ? -5 : 8), +((o || c) * k).toPrecision(6), +(h * k).toPrecision(6), +(l * k).toPrecision(6), +(c * k).toPrecision(6), dq.volume[i] || 0])});
     // Yahoo 舊資料有時沒做分割還原（0050 2014 年前差 4 倍）：台股一天最多漲跌 10%，開盤跳超過 1.6 倍就把之前的價格調成同一個基準（Luna 2026-11-21 加 20 年回測）
     if (!us) for (let i = D.length - 1; i > 0; i--) {const r = D[i][1] / D[i - 1][4]; if (r > 1.6 || r < 0.62) for (let j = 0; j < i; j++) for (let m = 1; m < 5; m++) D[j][m] = +(D[j][m] * r).toPrecision(6)}
     if (D.length > 300) {if (!us) await twGapFill(D, code, 1); return { K: D, sym };}
@@ -1872,10 +1872,10 @@ export default {
       case "/api/ma13": return cached(request, ctx, 3600, ma13Hist);
       case "/api/sfc": {const c = (url.searchParams.get("c") || "").toUpperCase(), u = (url.searchParams.get("us") || "").toUpperCase();
         if (!/^[0-9A-Z]{4,6}$/.test(c) && !/^[A-Z][A-Z.\-]{0,9}$/.test(u)) return new Response("{}", { status: 400 });
-        return cached(request, ctx, 3600, () => sfcHist(c || u, !c));} // 站穩季線（週線，Luna 2026-11-19）
+        return cached(request, ctx, 3600, () => sfcHist(c || u, !c, !c && url.searchParams.get("raw") === "1"));} // 站穩季線（週線，Luna 2026-11-19）
       case "/api/sfcbt": {const c = (url.searchParams.get("c") || "").toUpperCase(), u = (url.searchParams.get("us") || "").toUpperCase();
         if (!/^[0-9A-Z]{4,6}$/.test(c) && !/^\^?[A-Z][A-Z.\-]{0,9}$/.test(u)) return new Response("{}", { status: 400 });
-        return cached(request, ctx, 6 * 3600, () => sfcBtK(c || u, !c));} // 個股回測查詢（Luna 2026-11-19）
+        return cached(request, ctx, 6 * 3600, () => sfcBtK(c || u, !c, !c && url.searchParams.get("raw") === "1"));} // 個股回測查詢（Luna 2026-11-19）
       case "/api/stop": return cached(request, ctx, 3600, stopSig); // 止跌訊號（Luna 2026-11-04）
       case "/api/instd": { const d = url.searchParams.get("d") || ""; if (!/^20\d{6}$/.test(d)) return new Response("{}", { status: 400 });
         const t = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, ""); if (d > t) return new Response(JSON.stringify({ d, none: 1 }), { headers: { "Content-Type": "application/json; charset=utf-8" } });

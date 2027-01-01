@@ -408,6 +408,16 @@ async function twGapFill(D, code, prec) {
   } catch (_) {}
   return D;
 }
+// TSMX 價差買賣（Luna 2027-01-01）：2330 月底本益比（5 年區間用）、季 EPS（推算當年度 EPS）、2330 收盤
+async function pe2330() {
+  const fm = ds => get(`https://api.finmindtrade.com/api/v4/data?dataset=${ds}&data_id=2330&start_date=2019-01-01`).then(r => r.json());
+  const [p, f, c] = await Promise.all([fm("TaiwanStockPER"), fm("TaiwanStockFinancialStatements"), chart("2330.TW", Math.floor(Date.UTC(2024, 0, 1) / 1000))]);
+  const m = {}; (p.data || []).forEach(x => { if (x.PER > 0) m[x.date.slice(0, 7)] = x.PER; });
+  const eps = (f.data || []).filter(x => x.type === "EPS").map(x => [x.date, x.value]).sort();
+  const px = []; if (c && c.timestamp) { const q = c.indicators.quote[0]; c.timestamp.forEach((t, i) => { if (q.close[i] > 0) px.push([ymdOff(t, 8), +q.close[i].toFixed(2)]); }); }
+  if (Object.keys(m).length < 50 || eps.length < 8 || px.length < 100) throw new Error("pe2330 少資料");
+  return { per: Object.entries(m).sort(), eps, px };
+}
 async function sfcBtK(code, us, raw) {
   const syms = code === "TWII" && !us ? ["^TWII"] : us ? [code] : [code + ".TW", code + ".TWO"];
   for (const sym of syms) {
@@ -1288,7 +1298,7 @@ async function monthOne(sym) {
   return null;
 }
 // 10 年最大跌幅（Luna 2026-11-18）：10 年日收盤（還原價）從前高跌到最低的最大幅度；一次只算一檔（CPU 限制），一天內共用
-async function mddOne(sym) {
+async function mddOne(sym, raw) { // raw：美股不看配息（Luna 2026-12-31「美股最大跌幅不看配息」），Yahoo close 已還原分割
   let pts = [];
   if (sym === "^TWOII") {
     const j = await (await get(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=TPEx&start_date=${new Date().getUTCFullYear() - 10}-01-01`)).json();
@@ -1299,7 +1309,7 @@ async function mddOne(sym) {
         const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=10y&interval=1d`, { headers: { "User-Agent": UA } });
         if (!r.ok) continue;
         const res = (await r.json()).chart?.result?.[0]; if (!res) return null;
-        const cl = res.indicators.adjclose?.[0]?.adjclose || res.indicators.quote[0].close || [];
+        const cl = (!raw && res.indicators.adjclose?.[0]?.adjclose) || res.indicators.quote[0].close || [];
         (res.timestamp || []).forEach((t, i) => { if (cl[i] > 0) pts.push([new Date((t + 8 * 3600) * 1000).toISOString().slice(0, 10), cl[i]]); });
         break;
       } catch (_) {}
@@ -1873,6 +1883,7 @@ export default {
       case "/api/sfc": {const c = (url.searchParams.get("c") || "").toUpperCase(), u = (url.searchParams.get("us") || "").toUpperCase();
         if (!/^[0-9A-Z]{4,6}$/.test(c) && !/^[A-Z][A-Z.\-]{0,9}$/.test(u)) return new Response("{}", { status: 400 });
         return cached(request, ctx, 3600, () => sfcHist(c || u, !c, !c && url.searchParams.get("raw") === "1"));} // 站穩季線（週線，Luna 2026-11-19）
+      case "/api/pe2330": return cached(request, ctx, 6 * 3600, pe2330);
       case "/api/sfcbt": {const c = (url.searchParams.get("c") || "").toUpperCase(), u = (url.searchParams.get("us") || "").toUpperCase();
         if (!/^[0-9A-Z]{4,6}$/.test(c) && !/^\^?[A-Z][A-Z.\-]{0,9}$/.test(u)) return new Response("{}", { status: 400 });
         return cached(request, ctx, 6 * 3600, () => sfcBtK(c || u, !c, !c && url.searchParams.get("raw") === "1"));} // 個股回測查詢（Luna 2026-11-19）
@@ -1900,7 +1911,7 @@ export default {
         const ixs = { twii: "^TWII", txf: "^TWII", txfn: "^TWII", otc: "^TWOII", 2330: "2330.TW" };
         let job = null;
         if (/^[0-9A-Z]{4,7}$/.test(c)) job = async () => (await mddOne(c + ".TW")) || mddOne(c + ".TWO");
-        else if (/^[A-Z.]{1,6}$/.test(us)) job = () => mddOne(us);
+        else if (/^[A-Z.]{1,6}$/.test(us)) job = () => mddOne(us, true);
         else if ((IXKEY.test(k) || k === "txfn") && !/-TWD$|=X$/.test(k)) job = () => mddOne(ixs[k] || ixSym(k));
         if (!job) return new Response("{}", { status: 400 });
         return cached(request, ctx, 86400, async () => { const m = await job(); if (!m) throw new Error("no data"); return { m }; }); // 沒抓到不快取，下次再抓
